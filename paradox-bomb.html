@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PARADOX BOMB – Don't let the timeline explode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0612;--ink:#f6f2ff;--mut:#aaa2c8;--line:#2e2547;--card:#161027;--hot:#ff4d2e;--org:#ff9f1c;--yel:#ffd23f;--cyan:#22d3ee;--grn:#34d399;--red:#f43f5e;--vio:#a78bfa}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Space Grotesk",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% -10%,#3a1531 0,transparent 60%),radial-gradient(ellipse at 100% 100%,#0d2a3a 0,transparent 55%),var(--bg);min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1320px;margin:0 auto;padding:14px;position:relative;z-index:1}
+h1,h2,h3{font-family:Bungee,sans-serif;font-weight:400;margin:0}
+.screen{display:none}.screen.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+button{font-family:inherit}
+.btn{font:700 16px "Space Grotesk",sans-serif;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;color:#1a0d00;background:linear-gradient(135deg,var(--yel),var(--org));box-shadow:0 4px 0 #9a4b00;transition:transform .08s,filter .15s}
+.btn:hover:not(:disabled){filter:brightness(1.08)}.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #9a4b00}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.hot{background:linear-gradient(135deg,#ff6a3d,#e11d48);color:#fff;box-shadow:0 4px 0 #7f1028,0 0 24px #ff4d2e66}
+.btn.c{background:linear-gradient(135deg,#22d3ee,#6366f1);color:#fff;box-shadow:0 4px 0 #312e81}
+.btn.g{background:linear-gradient(135deg,#34d399,#059669);color:#fff;box-shadow:0 4px 0 #065f46}
+.btn.r{background:linear-gradient(135deg,#f43f5e,#9f1239);color:#fff;box-shadow:0 4px 0 #4c0519}
+.btn.ghost{background:#ffffff10;color:#fff;box-shadow:none;border:1px solid #ffffff28}
+.btn.s{padding:8px 12px;font-size:14px;border-radius:11px}.btn.xs{padding:5px 9px;font-size:13px;border-radius:9px;box-shadow:none}
+.btn.w{width:100%}.btn.big{font-size:20px;padding:16px}
+.panel{background:#150f24e6;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 50px #0009}
+input,select,textarea{font:600 16px "Space Grotesk",sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:#0d0918;width:100%;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--org)}
+textarea{resize:vertical;min-height:60px}
+label{font-weight:700;font-size:12px;display:block;margin-bottom:6px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;gap:8px;align-items:center}.wrapr{flex-wrap:wrap}
+.small{font-size:13px;color:var(--mut)}.hidden{display:none!important}.err{color:var(--red);font-weight:700;font-size:14px}
+/* home */
+.hero{text-align:center;padding:10px 10px 6px}
+.hero svg{width:min(210px,52vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 30px #ff4d2e66);animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.logo{font-family:Bungee;font-size:clamp(44px,9vw,96px);line-height:.95;background:linear-gradient(180deg,#ffd23f,#ff4d2e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #0009)}
+.sub{font-family:Bungee;color:var(--cyan);letter-spacing:.08em;font-size:clamp(13px,2vw,18px);margin-top:4px}
+.hero p{max-width:600px;margin:10px auto 0;color:var(--mut);font-size:16px}
+.homep{max-width:520px;margin:16px auto 0;display:flex;flex-direction:column;gap:13px}
+.sep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.1em}.sep:before,.sep:after{content:"";flex:1;height:1px;background:var(--line)}
+.avs{display:flex;gap:6px;flex-wrap:wrap}
+.av{font-size:24px;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#0d0918;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.av.on{border-color:var(--org);box-shadow:0 0 14px #ff9f1c88;transform:scale(1.08)}
+.links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.code{font-family:Bungee;font-size:54px;letter-spacing:.14em;text-align:center;color:var(--yel);text-shadow:0 0 24px #ffd23f55}
+.plist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.plist li{display:flex;align-items:center;gap:8px;background:#ffffff08;border-radius:12px;padding:8px;font-weight:700}
+.dot{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+/* game */
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.top .lg{font-family:Bungee;font-size:22px;color:var(--org);margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#ffffff10;border:1px solid #ffffff22;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+.ggrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+@media(max-width:980px){.ggrid{grid-template-columns:1fr}}
+.arena{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:1180px){.arena{grid-template-columns:1fr}}
+.tablebox{position:relative;aspect-ratio:1/.82;border-radius:50%;background:radial-gradient(ellipse at center,#2a1640 0,#160d26 60%,#0d0918 100%);border:2px solid #3a2a5c;box-shadow:inset 0 0 60px #000,0 0 50px #ff4d2e22}
+.tablebox:before{content:"";position:absolute;inset:12%;border-radius:50%;border:2px dashed #ffffff14}
+.seat{position:absolute;z-index:1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .3s,opacity .3s;width:92px;text-align:center}
+.seat .a{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;border:3px solid #ffffff30;box-shadow:0 6px 14px #0008;position:relative}
+.seat .n{font-weight:700;font-size:13px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .p{font-family:Bungee;font-size:12px;color:var(--yel)}
+.seat.hold .a{border-color:#fff;box-shadow:0 0 0 4px var(--org),0 0 30px var(--hot);animation:shiver .25s infinite}
+@keyframes shiver{25%{transform:translate(-1px,1px)}75%{transform:translate(1px,-1px)}}
+.seat.frz{opacity:.45}.seat.frz .a:after{content:"❄️";position:absolute;right:-6px;top:-6px;font-size:18px}
+.seat.off{opacity:.25}
+.seat .boom{position:absolute;top:-8px;left:-4px;font-size:12px;background:#000a;border-radius:999px;padding:0 5px}
+#bomb{position:absolute;width:30%;transform:translate(-50%,-50%);transition:left .55s cubic-bezier(.3,1.4,.5,1),top .55s cubic-bezier(.3,1.4,.5,1);z-index:3;pointer-events:none}
+#bomb svg{width:100%;height:auto;display:block;filter:drop-shadow(0 0 var(--gl,10px) var(--hc,#22d3ee));animation:pulse var(--ps,1.2s) ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#bomb.idle svg{animation:wob 2.4s ease-in-out infinite;--hc:#a78bfa}
+.spark{animation:spark .18s infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes spark{from{transform:scale(.7) rotate(0)}to{transform:scale(1.25) rotate(40deg)}}
+.qpanel{display:flex;flex-direction:column;gap:10px}
+.qhead{display:flex;align-items:center;gap:10px;background:#ffffff08;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.qhead .who{font-family:Bungee;font-size:17px;flex:1}
+.heatbar{height:8px;border-radius:9px;background:#ffffff12;overflow:hidden}
+.heatbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#ffd23f,#ff4d2e);transition:width .5s}
+.card{border-radius:20px;background:#fbf8ff;color:#1b1230;border:4px solid var(--cyan);box-shadow:0 12px 30px #0008;overflow:hidden}
+.card.flip{animation:flipin .45s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes flipin{from{transform:perspective(800px) rotateY(80deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
+.card .hd{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;color:#fff;font-family:Bungee;font-size:15px;background:linear-gradient(90deg,#0891b2,#6366f1)}
+.card.K{border-color:#ec4899}.card.K .hd{background:linear-gradient(90deg,#ec4899,#9333ea)}
+.card.F{border-color:#f43f5e}.card.F .hd{background:linear-gradient(90deg,#f43f5e,#be123c)}
+.card.C{border-color:#34d399}.card.C .hd{background:linear-gradient(90deg,#10b981,#047857)}
+.card.S{border-color:#ff9f1c}.card.S .hd{background:linear-gradient(90deg,#ff9f1c,#ea580c)}
+.card .bd{padding:14px}
+.card .task{font-size:12px;font-weight:700;color:#6b5d8f;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.card .sent{font-size:clamp(19px,2.2vw,24px);font-weight:700;line-height:1.35}
+.wrong{text-decoration:wavy underline #f43f5e;text-underline-offset:6px}
+.gap{display:inline-block;min-width:80px;border-bottom:3px dashed #6366f1;margin:0 4px}
+.opts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{font:700 16px "Space Grotesk",sans-serif;text-align:left;border:2px solid #d9d2ee;background:#fff;color:#1b1230;border-radius:13px;padding:12px;cursor:pointer;box-shadow:0 3px 0 #d9d2ee;transition:transform .08s}
+.opt:hover:not(:disabled){border-color:#1b1230;transform:translateY(-1px)}
+.opt:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.opt:disabled{cursor:default;opacity:.75}
+.opt .ic{margin-right:6px}
+.fb{border-radius:14px;padding:9px 12px;font-weight:700;font-size:14px;animation:fade .3s}
+.fb.ok{background:#34d39922;border:1px solid var(--grn)}.fb.bad{background:#f43f5e22;border:1px solid var(--red)}
+.wait{background:#ffffff08;border:1px dashed #ffffff40;border-radius:14px;padding:14px;text-align:center;font-weight:700}
+.big-t{font-family:Bungee;font-size:26px;text-align:center;margin:6px 0}
+.targets{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.targets button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:14px;border:2px solid var(--line);background:#0d0918;color:#fff;font:700 14px "Space Grotesk";cursor:pointer}
+.targets button:hover{border-color:var(--org)}
+.pcard{border-radius:20px;padding:18px;text-align:center;color:#1e0f36;background:linear-gradient(160deg,#d9c8ff,#a98bf0);border:3px solid #efe6ff;box-shadow:0 0 40px #a78bfa77;animation:flipin .6s}
+.pcard .tt{font-family:Bungee;font-size:22px}.pcard .tx{font-weight:700;font-size:17px;margin-top:8px;line-height:1.35}
+.pcard .ef{display:inline-block;margin-top:10px;background:#1e0f36;color:#efe6ff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.box{background:#150f24e6;border:1px solid var(--line);border-radius:18px;padding:12px}
+.box h3{font-size:15px;margin-bottom:8px}
+.sb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sb li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#ffffff08;font-weight:700;font-size:14px}
+.sb li.hold{box-shadow:inset 0 0 0 2px var(--org)}
+.sb .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb .pt{font-family:Bungee;color:var(--yel)}
+.sb .bm{font-size:12px;color:var(--mut)}
+.log{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.log li:first-child{color:var(--ink);font-weight:700}
+.reacts{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.reacts button{font-size:20px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff30;background:#ffffff10;cursor:pointer}
+.floater{position:fixed;font-size:40px;pointer-events:none;z-index:70;animation:floatup 2s ease-out forwards}
+.floater small{display:block;font:700 12px "Space Grotesk";text-align:center;color:#fff}
+@keyframes floatup{0%{transform:translateY(0) scale(.4);opacity:0}15%{transform:translateY(-20px) scale(1.2);opacity:1}100%{transform:translateY(-220px);opacity:0}}
+/* overlays */
+#pass{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0a0612ee;text-align:center}
+#pass.on{display:flex;animation:fade .15s}
+#pass .a{font-size:90px;animation:popin .4s cubic-bezier(.2,1.6,.4,1)}
+#pass .t{font-family:Bungee;font-size:clamp(30px,6vw,60px);color:var(--org)}
+#pass .s{color:var(--mut);font-weight:700;margin-top:6px}
+@keyframes popin{from{transform:scale(0)}to{transform:scale(1)}}
+#boom{position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;overflow:hidden}
+#boom.on{display:flex}
+#boom .fl{position:absolute;inset:0;background:radial-gradient(circle,#fff 0,#ffd23f 25%,#ff4d2e 50%,#0000 75%);animation:flash 1.2s ease-out forwards}
+@keyframes flash{0%{opacity:1;transform:scale(.2)}30%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:scale(2.4)}}
+#boom .ring{position:absolute;width:200px;height:200px;border-radius:50%;border:10px solid #ffd23f;animation:ring 1s ease-out forwards}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(6);opacity:0}}
+#boom .t{position:relative;font-family:Bungee;font-size:clamp(70px,16vw,180px);color:#fff;text-shadow:0 0 30px #ff4d2e,0 8px 0 #7f1028;animation:boomt 1.8s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes boomt{0%{transform:scale(0) rotate(-12deg)}20%{transform:scale(1.15) rotate(4deg)}35%{transform:scale(1) rotate(-2deg)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+#boom .s{position:relative;font-family:Bungee;font-size:clamp(18px,3vw,28px);color:var(--yel);animation:boomt 1.8s .1s both}
+.shake{animation:shk .5s}
+@keyframes shk{20%{transform:translate(-10px,6px)}40%{transform:translate(9px,-7px)}60%{transform:translate(-6px,4px)}80%{transform:translate(4px,-2px)}}
+.debris{position:fixed;z-index:66;font-size:28px;pointer-events:none;animation:deb 1.3s ease-out forwards}
+@keyframes deb{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+#toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:62;text-align:center;transition:all .25s cubic-bezier(.2,1.5,.4,1)}
+#toast.on{transform:translate(-50%,-50%) scale(1);opacity:1}
+#toast .t{font-family:Bungee;font-size:clamp(30px,6vw,56px);text-shadow:0 0 24px currentColor,0 5px 0 #000a}
+#toast .s{font-weight:700;font-size:16px;text-shadow:0 2px 6px #000}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:58}
+#endv{position:fixed;inset:0;z-index:57;display:none;align-items:center;justify-content:center;background:#000c;padding:14px;overflow:auto}
+#endv.on{display:flex}
+#endv .panel{max-width:560px;width:100%;text-align:center;animation:flipin .6s}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:14px 0}
+.podium div{width:110px;border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:10px;font-weight:700;color:#fff}
+.podium .a{font-size:40px}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.awards div{background:#ffffff08;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.awards b{display:block;font-family:Bungee;font-weight:400;font-size:14px}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:14px;z-index:80}
+.modal.on{display:flex}
+.modal .panel{max-width:880px;width:100%;max-height:90vh;overflow:auto;position:relative}
+.modal .x{position:absolute;top:12px;right:12px}
+.gt{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+.gt .tc{border-radius:14px;padding:12px;border:2px solid;background:#0d0918}
+.gt h4{font-family:Bungee;font-weight:400;margin:0 0 4px;font-size:15px}
+.frm{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0}
+.frm .if{border:2px solid;border-radius:9px;padding:3px 8px;font-weight:700;font-size:13px}
+.frm .mn{border-radius:9px;padding:5px 8px;font-weight:700;font-size:13px;color:#120a1e}
+.rules li{margin:8px 0;line-height:1.5}
+/* editor */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font:700 14px "Space Grotesk";border-radius:12px;padding:9px 12px;cursor:pointer;background:#ffffff10;color:#fff;border:1px solid #ffffff22}
+.tab.on{background:var(--org);color:#1a0d00}
+.tab .n{opacity:.7;margin-left:4px;font-size:12px}
+.etools{display:flex;gap:8px;margin-bottom:10px}
+.elist{display:flex;flex-direction:column;gap:8px}
+.eitem{border-radius:14px;padding:10px 12px;border:1px solid var(--line);background:#0d0918;display:flex;gap:8px;align-items:flex-start}
+.eitem .main{flex:1;min-width:0;font-weight:700;line-height:1.35}
+.eitem .meta{font-size:12px;color:var(--mut);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+.tg{display:inline-block;font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px;background:#ffffff14}
+.eform{border:2px solid var(--org);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#ff9f1c0d;margin-bottom:10px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.btype{border-radius:20px;padding:16px;text-align:center;background:linear-gradient(160deg,#2a1640,#120a20);border:2px solid var(--org);box-shadow:0 0 30px #ff9f1c44;animation:flipin .6s}
+.btype .bi{font-size:52px;display:block;animation:wob 2s ease-in-out infinite}
+.btype b{font-family:Bungee;font-weight:400;font-size:22px;color:var(--yel);display:block;margin-top:4px}
+.btype div{font-weight:700;margin-top:6px;color:#e9e2ff}
+.chaos{border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,#ec4899,#7c3aed);display:flex;gap:12px;align-items:center;animation:flipin .6s .25s both;box-shadow:0 0 30px #ec489966}
+.chaos .ci{font-size:38px}.chaos b{font-family:Bungee;font-weight:400;font-size:16px;display:block}
+.tchip{font-size:12px;font-weight:700;background:#ffffff14;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pups{display:flex;gap:6px;flex-wrap:wrap}
+.pupb{display:flex;align-items:center;gap:6px;border-radius:12px;border:2px solid #ffd23f88;background:#ffd23f14;color:#fff;font:700 14px "Space Grotesk";padding:8px 10px;cursor:pointer}
+.pupb:disabled{opacity:.5;cursor:default}
+.seat .pu{font-size:12px;letter-spacing:1px}
+.qbar{height:6px;border-radius:9px;background:#ffffff14;overflow:hidden}.qbar i{display:block;height:100%;background:#f43f5e;width:100%}
+.pot{font-family:Bungee;color:var(--yel);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="s-home" class="screen on">
+ <div class="hero"><svg viewBox="0 0 200 200" id="heroBomb"></svg><div class="logo">PARADOX BOMB</div><div class="sub">DON'T LET THE TIMELINE EXPLODE</div>
+ <p>A time bomb is ticking – nobody knows when it blows. Solve a <b>conditional</b> to pass it on. If it explodes in your hands, you draw a <b>Paradox card</b>. 💥 For 2–8 players – on one device or online.</p></div>
+ <div class="panel homep">
+  <div><label for="nick">Your name</label><input id="nick" maxlength="16" placeholder="e.g. Flix" autocomplete="off"></div>
+  <div><label>Your avatar</label><div class="avs" id="avPick"></div></div>
+  <button id="bLocal" class="btn hot w big">📱 Play on one device</button>
+  <div class="sep">OR ONLINE – EVERYONE ON THEIR OWN PHONE</div>
+  <button id="bCreate" class="btn c w" disabled>🌐 Create online game</button>
+  <div class="row"><input id="jcode" maxlength="4" placeholder="ROOM CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;font-family:Bungee"><button id="bJoin" class="btn c" disabled style="flex:none">Join</button></div>
+  <p id="netNote" class="small" style="margin:0">Connecting…</p><p id="homeErr" class="err hidden" style="margin:0"></p>
+  <div class="links"><button class="btn ghost s" data-modal="rules">📜 How to play</button><button class="btn ghost s" data-modal="guide">📘 Conditionals</button><button class="btn ghost s" data-act="editor">🛠 Edit cards</button></div>
+ </div>
+</section>
+
+<section id="s-local" class="screen">
+ <div class="hero"><h1 style="font-size:36px;color:var(--org)">📱 One device</h1><p>Sit around the table and pass the phone with the bomb. Tap the avatar to change it.</p></div>
+ <div class="panel homep">
+  <div id="lNames" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="row"><button id="bAddP" class="btn ghost s">+ Add player</button><button id="bRemP" class="btn ghost s">– Remove</button></div>
+  <div class="cfg" id="lCfg"></div>
+  <button id="bLocalStart" class="btn hot w big">💣 Start</button>
+  <button class="btn ghost s" data-act="home">← Back</button>
+ </div>
+</section>
+
+<section id="s-lobby" class="screen">
+ <div class="hero"><h1 style="font-size:36px;color:var(--cyan)">🌐 Lobby</h1></div>
+ <div class="panel homep">
+  <div><label>Room code</label><div id="lCode" class="code">----</div><p class="small" style="margin:6px 0 0">Friends open this page, type their name and this code. 2–8 players.</p><button id="bInvite" class="btn ghost s hidden" style="margin-top:8px">🔗 Copy invite link</button></div>
+  <div><label>Players</label><ul id="lPlayers" class="plist"></ul></div>
+  <div id="hostCtl"><div class="cfg" id="hCfg"></div><p class="small">You are the host: your cards are used. Keep this page open.</p><button id="bStart" class="btn hot w big">💣 Start</button></div>
+  <p id="lWait" class="small" style="text-align:center;font-weight:700"></p>
+  <button class="btn ghost s" data-act="leave">← Leave</button>
+ </div>
+</section>
+
+<section id="s-game" class="screen">
+ <div class="top"><span class="lg">💣 PARADOX BOMB</span><span class="chip" id="rInfo"></span><button class="btn ghost s" data-act="mute" id="bMute">🔊</button><button class="btn ghost s" data-modal="guide">📘</button><button class="btn ghost s" data-modal="rules">📜</button><button class="btn ghost s" data-act="leave" id="bLeave">Leave</button></div>
+ <div class="ggrid">
+  <div class="arena" id="arena">
+   <div><div class="tablebox" id="table"><div id="bomb" class="idle"><svg viewBox="0 0 200 200" id="bombSvg"></svg></div></div><div class="reacts" id="reacts"></div></div>
+   <div class="qpanel" id="qpanel"></div>
+  </div>
+  <aside style="display:flex;flex-direction:column;gap:12px"><div class="box"><h3>⭐ Points</h3><ul class="sb" id="sb"></ul></div><div class="box"><h3>📡 Log</h3><ul class="log" id="log"></ul></div></aside>
+ </div>
+</section>
+
+<section id="s-editor" class="screen">
+ <div class="top"><span class="lg">🛠 Card editor</span><span class="chip" id="edStatus"></span><button id="edSave" class="btn g s" disabled>💾 Save</button><button id="edBack" class="btn ghost s">← Back</button></div>
+ <p id="edNote" class="small" style="margin:0 0 10px"></p><div class="tabs" id="edTabs"></div><div class="panel" id="edBody"></div>
+</section>
+</div>
+
+<div id="pass"><div class="a"></div><div class="t"></div><div class="s">Pass the phone – quick, the bomb is ticking!</div></div>
+<div id="boom"><div class="fl"></div><div class="ring"></div><div class="t">BOOM!</div><div class="s"></div></div>
+<div id="toast"><div class="t"></div><div class="s"></div></div>
+<canvas id="fw"></canvas>
+<div id="endv"><div class="panel"><div style="font-size:60px">🏆</div><h2 id="endT" style="font-size:28px;color:var(--yel)"></h2><div class="podium" id="podium"></div><div class="awards" id="awards"></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn hot" data-act="again" id="bAgain">🔁 Play again</button><button class="btn ghost" data-act="leave">Menu</button></div><p class="small" id="endWait"></p></div></div>
+
+<div id="m-rules" class="modal"><div class="panel"><button class="btn ghost s x" data-close>✕</button>
+<h2>📜 How to play</h2>
+<ol class="rules">
+<li>💣 Each round, a <b>Paradox Bomb</b> is lit. Its fuse is secret – it can blow after 40 seconds or after 80. The ticking gets faster when it's close…</li>
+<li>🧠 Whoever holds the bomb gets a <b>conditional challenge</b>: Which conditional is it? · Complete the sentence · Find the mistake · IF + THEN combo · Say your own sentence.</li>
+<li>✅ <b>Right answer:</b> +1 point, and the bomb goes to the next player. Sometimes you get a <b>⚡ Wild warp</b> and choose who gets it!</li>
+<li>❌ <b>Wrong answer:</b> the fuse burns <b>5 seconds faster</b> and you get a new challenge – the bomb stays with you.</li>
+<li>💥 <b>BOOM!</b> Whoever holds the bomb when it explodes draws a <b>Paradox card</b>: a funny task, a pause, losing a few points (never more than 5) or even a gift for the others. That player starts the next bomb.</li>
+<li>🎲 <b>Every bomb is different!</b> 🔁 Reverse · ⚡ Turbo (+2 points) · 🎯 Sniper (you choose who's next) · 🕶️ Blind (no ticking!) · 💰 Jackpot · 🌶️ Hot potato (10 s per question) · 🎭 Theme bombs.</li>
+<li>🎁 <b>Power-ups</b> for 3 right answers in a row: 🛡️ Shield · ⏭️ Skip · 🔄 Swap the question · 🧯 Coolant (slower fuse).</li>
+<li>🌀 <b>Chaos events</b> can hit before a round: double points, Robin Hood, gifts, whisper round …</li>
+<li>🏆 After the last round, the player with the most <b>points</b> wins.</li>
+</ol>
+<p class="small">📱 One device: really pass the phone around the table! 🌐 Online: everyone plays on their own phone with a 4-letter code. A game takes about 10–15 minutes.</p>
+</div></div>
+<div id="m-guide" class="modal"><div class="panel"><button class="btn ghost s x" data-close>✕</button>
+<h2>📘 The conditionals</h2><div class="gt" id="guideT"></div>
+<div class="box" style="margin-top:12px"><b>Cheat sheet</b><div class="small" style="margin-top:6px;line-height:1.7">If + <b>present</b> → present (Zero) or will (First)<br>If + <b>past simple</b> → would + infinitive (Second)<br>If + <b>past perfect</b> → would have + past participle (Third) or would + infinitive … now (Mixed)</div></div>
+</div></div>
+
+<script>
+"use strict";
+const CONDS=[
+ ["Zero Conditional","If + present simple","present simple","Facts & general truths","If you heat ice, it melts.","❄️","#2b7de9","Always true",100],
+ ["First Conditional","If + present simple","will + infinitive","Real possibilities in the future","If it rains tomorrow, we will stay at home.","🪧","#2e9e5b","Real & likely",70],
+ ["Second Conditional","If + past simple","would + infinitive","Imaginary or unlikely – now or in the future","If I were invisible, I would sneak into the cinema.","☁️","#7b4fc4","Unlikely / imaginary",20],
+ ["Third Conditional","If + past perfect","would have + 3rd form","Past regrets – it's too late to change it","If I had studied, I would have passed the test.","⏳","#e9862e","Impossible – it's the past",0],
+ ["Mixed Conditional","If + past perfect","would + infinitive","Past condition → result now","If I had eaten breakfast, I wouldn't be hungry now.","🔀","#e84393","Impossible past, result now",0]
+];
+const IFK={p:"If + present simple",s:"If + past simple",pp:"If + past perfect"};
+const THK={P:"present simple",W:"will + infinitive",D:"would + infinitive",H:"would have + past participle"};
+function typeOf(i,t){return i==="p"?(t==="P"?0:t==="W"?1:-1):i==="s"?(t==="D"?2:-1):i==="pp"?(t==="H"?3:t==="D"?4:-1):-1}
+const IFS=[
+["If you put pineapple on pizza,","p"],["If the Wi-Fi goes down during the exam,","p"],["If you microwave a fork,","p"],["If the professor forgets the slides,","p"],["If you drink five coffees before 9 a.m.,","p"],["If you reply-all to the whole university,","p"],["If a pigeon steals your sandwich,","p"],["If you study in the library on a Friday night,","p"],["If your flatmate eats your yoghurt again,","p"],["If the printer says 'paper jam',","p"],["If the Mensa serves spaghetti,","p"],["If you forget your password one more time,","p"],["If you water a cactus too much,","p"],["If the deadline is tomorrow,","p"],["If you say 'grammar' three times in front of a mirror,","p"],
+["If I were the Dean of this university,","s"],["If I won the lottery tomorrow,","s"],["If cats ruled the world,","s"],["If I could speak to animals,","s"],["If grammar were an Olympic sport,","s"],["If I had a time machine,","s"],["If my phone could talk,","s"],["If lectures started at noon,","s"],["If I were invisible for a day,","s"],["If the moon were made of cheese,","s"],["If I were a famous YouTuber,","s"],["If exams didn't exist,","s"],["If I were stuck on a desert island,","s"],["If my bed were a car,","s"],
+["If I had studied for this course,","pp"],["If dinosaurs hadn't died out,","pp"],["If I had been born in the Middle Ages,","pp"],["If Shakespeare had used TikTok,","pp"],["If I hadn't hit snooze five times,","pp"],["If the Titanic had missed the iceberg,","pp"],["If I had chosen a different degree,","pp"],["If my parents had named me 'Grammar',","pp"],["If I had invented the internet,","pp"],["If humans had never discovered coffee,","pp"],["If I had read the instructions,","pp"],["If my grandma had joined a rock band,","pp"]
+];
+const THS=[
+["the universe explodes.","P"],["my cat judges me silently.","P"],["the smoke alarm sings opera.","P"],["everybody pretends nothing happened.","P"],["I start speaking fluent Latin.","P"],["my laptop starts crying.","P"],["the lecturer gives a 45-minute speech about it.","P"],["a seagull appears out of nowhere.","P"],["the whole group chat goes silent.","P"],["it smells like burnt toast.","P"],["nobody passes the exam.","P"],["my plants die of shame.","P"],["the fire brigade sends a postcard.","P"],["I need a nap.","P"],
+["I will eat my own homework.","W"],["the Dean will cry happy tears.","W"],["I will move to Antarctica.","W"],["we will all need therapy.","W"],["my mum will find out on Facebook.","W"],["I will never trust a pigeon again.","W"],["the printer will finally win.","W"],["I will sing the national anthem backwards.","W"],["everyone will blame the Wi-Fi.","W"],["I will become a meme.","W"],["the Mensa will close forever.","W"],["I will write a 10-page apology essay.","W"],["Grandma will start a podcast about it.","W"],["I will adopt seven cats.","W"],
+["I would ban Monday mornings.","D"],["I would buy a castle made of pizza.","D"],["I would sleep for three years.","D"],["the world would be a better place.","D"],["I would hire a dragon as my bodyguard.","D"],["everybody would speak in rhymes.","D"],["I would be a millionaire now.","D"],["we would all have wings.","D"],["lectures would come with free snacks.","D"],["I would live in a treehouse.","D"],["I would be the main character.","D"],["the Mensa would serve sushi every day.","D"],["my life would be a musical.","D"],["I would be famous now.","D"],["I would never do the dishes again.","D"],["cats would run the government.","D"],
+["I would have passed with flying colours.","H"],["I would have become a pirate.","H"],["the dinosaurs would have taken over the cinema.","H"],["the party would have been legendary.","H"],["history would have been much funnier.","H"],["I would have married a llama.","H"],["we would have invented pizza earlier.","H"],["I would have stayed in bed.","H"],["the teacher would have fainted.","H"],["I would have saved a lot of money.","H"],["nobody would have noticed.","H"],["the whole city would have danced.","H"],["I would have written a bestseller.","H"],["my dog would have been prouder.","H"]
+];
+
+/* Which conditional? [sentence, type] */
+const GC=[
+["If you heat ice, it melts.",0],["If plants don't get water, they die.",0],["When the sun goes down, it gets dark.",0],["If you mix red and blue, you get purple.",0],["If you touch fire, you get burned.",0],["If monkeys are hungry, they look for bananas.",0],["If I drink coffee at night, I can't sleep.",0],["Water freezes if the temperature drops below zero.",0],
+["If it rains tomorrow, we will stay at home.",1],["If you study hard, you will pass the test.",1],["If the alien finds a cookie, it will eat it.",1],["We will miss the bus if we don't hurry.",1],["If you call me later, I will tell you the news.",1],["If it's sunny on Saturday, we will go to the lake.",1],["If you don't wear a jacket, you will catch a cold.",1],["If I see Tom, I will give him your message.",1],
+["If I were invisible, I would sneak into the cinema.",2],["If I won the lottery, I would buy a space station.",2],["If I were you, I would apologise.",2],["If monkeys could talk, they would tell funny jokes.",2],["What would you do if you met a tiger?",2],["If I had more time, I would learn the guitar.",2],["She would travel the world if she had enough money.",2],["If aliens visited us, they would laugh at our homework.",2],
+["If I had studied, I would have passed the test.",3],["If we had left earlier, we wouldn't have missed the train.",3],["If you had told me, I would have helped you.",3],["If the rocket hadn't run out of fuel, it would have reached Mars.",3],["She would have come if she had known about the party.",3],["If it hadn't rained, we would have played football.",3],["If I had seen the snake, I would have run away.",3],["If they had taken a map, they wouldn't have got lost.",3],
+["If I had eaten breakfast, I wouldn't be hungry now.",4],["If she had taken the job, she would be rich today.",4],["If I hadn't missed the bus, I would be at school now.",4],["If we had bought a map, we wouldn't be lost now.",4],["If you had gone to bed earlier, you wouldn't be so tired now.",4]
+];
+/* Complete the sentence: [sentence with ___, 3 options, correct index, type] */
+const CC=[
+["If it rains tomorrow, we ___ at home.",["stay","will stay","would stay"],1,1],["If you heat water, it ___.",["boils","will boiled","would boil"],0,0],["If I ___ a bird, I would fly to Africa.",["am","were","had been"],1,2],["If we had hurried, we ___ the bus.",["will catch","would catch","would have caught"],2,3],["If you mix yellow and blue, you ___ green.",["get","got","would have got"],0,0],["If she ___ hard, she will pass the exam.",["studies","studied","had studied"],0,1],["If I had a million euros, I ___ a castle.",["will buy","would buy","would have bought"],1,2],["If you ___ me, I would have helped you.",["ask","asked","had asked"],2,3],["If the monkey sees a banana, it ___ it.",["will grab","would grab","would have grabbed"],0,1],["If I ___ you, I would take an umbrella.",["am","were","will be"],1,2],["If he hadn't eaten so much, he ___ sick.",["won't feel","wouldn't have felt","doesn't feel"],1,3],["When you press this button, the light ___ on.",["goes","went","would go"],0,0],["If you don't hurry, you ___ the train.",["miss","will miss","would have missed"],1,1],["What ___ you do if you saw a ghost?",["will","would","would have"],1,2],["If I had known, I ___ a cake.",["will bake","would bake","would have baked"],2,3],["If I had slept more, I ___ so tired now.",["won't be","wouldn't be","wouldn't have been"],1,4],["If ice ___ warm, it melts.",["gets","got","will get"],0,0],["If it ___ sunny tomorrow, we will have a picnic.",["is","will be","would be"],0,1]
+];
+/* Find the mistake: [wrong sentence, 3 corrections, correct index, type] */
+const FX=[
+["If you heat water, it will boils.",["If you heat water, it boils.","If you heat water, it would boils.","If you heated water, it will boil."],0,0],
+["If it will rain tomorrow, we will stay inside.",["If it rains tomorrow, we will stay inside.","If it rained tomorrow, we will stay inside.","If it will rain tomorrow, we stay inside."],0,1],
+["If I would be rich, I would buy a horse.",["If I were rich, I would buy a horse.","If I am rich, I would buy a horse.","If I would be rich, I will buy a horse."],0,2],
+["If I had seen you, I would said hello.",["If I had seen you, I would have said hello.","If I saw you, I would have said hello.","If I had seen you, I will say hello."],0,3],
+["If you will study, you will pass.",["If you study, you will pass.","If you studied, you will pass.","If you study, you would have passed."],0,1],
+["If she knew the answer, she will tell us.",["If she knew the answer, she would tell us.","If she knows the answer, she would tell us.","If she had known the answer, she will tell us."],0,2],
+["If plants don't get light, they would die.",["If plants don't get light, they die.","If plants didn't get light, they die.","If plants don't get light, they had died."],0,0],
+["If we would have left earlier, we would have arrived on time.",["If we had left earlier, we would have arrived on time.","If we left earlier, we would have arrived on time.","If we had left earlier, we will arrive on time."],0,3],
+["If the alien finds food, it would eat it.",["If the alien finds food, it will eat it.","If the alien found food, it will eat it.","If the alien finds food, it would have eaten it."],0,1],
+["If you mix red and white, you got pink.",["If you mix red and white, you get pink.","If you mixed red and white, you get pink.","If you mix red and white, you would got pink."],0,0],
+["If I had more time, I will help you.",["If I had more time, I would help you.","If I have more time, I would help you.","If I had more time, I would have help you."],0,2],
+["If they hadn't forgotten the map, they wouldn't got lost.",["If they hadn't forgotten the map, they wouldn't have got lost.","If they didn't forget the map, they wouldn't have got lost.","If they hadn't forgotten the map, they won't get lost."],0,3],
+["If I had eaten breakfast, I wouldn't have been hungry now.",["If I had eaten breakfast, I wouldn't be hungry now.","If I ate breakfast, I wouldn't have been hungry now.","If I had eaten breakfast, I won't be hungry now."],0,4]
+];
+/* Make your own sentence: [type, prompt] */
+const MK=[
+[0,"Say a fact about animals."],[0,"Say what happens if you don't sleep."],[0,""],
+[1,"Say what you will do if it snows tomorrow."],[1,"Say what will happen if you are late for school."],[1,""],
+[2,"Say what you would do if you were invisible."],[2,"Say what you would do if you were an alien on Earth."],[2,"Say what you would buy if you had a million euros."],[2,""],
+[3,"Say what would have happened if you had missed the bus this morning."],[3,"Say what you would have done if you had been born 100 years ago."],[3,""],
+[4,"What would be different now if you had grown up on Mars?"],[4,""]
+];
+/* Paradox cards: [title, text, effect, n] — funny, never embarrassing, never more than 5 points lost, not only "go back" */
+const PC=[
+["Robot mode","Your timeline glitched: speak like a robot until your next turn. BEEP BOOP.","task",0],
+["Alien accent","Talk like an alien who just learned English until your next turn.","task",0],
+["Zero gravity","Do 5 slow-motion astronaut jumps – or lose 3 points.","task",3],
+["Space dance","Do your best moonwalk for 10 seconds!","task",0],
+["Mission control","Count down from 10 to 0 in English like a rocket launch – or lose 2 points.","task",2],
+["Tongue twister","Say 3 times fast: \"Six sick space snakes sing slowly.\" – or lose 1 point.","task",1],
+["Irregular verbs","Say the three forms of: go, see, take, write – or lose 2 points.","task",2],
+["Make it an If","Make a Second Conditional sentence about pizza – or lose 2 points.","task",2],
+["Alien fact","Tell the group a funny fact about space or animals – or lose 2 points.","task",2],
+["Compliment beam","Give the player on your left a compliment in English.","task",0],
+["Asteroid hit","An asteroid hits your time machine. Lose 3 points.","back",3],
+["Engine trouble","Your time machine sputters. Lose 2 points.","back",2],
+["Time loop","You're stuck in a time loop. Lose 5 points.","back",5],
+["Space slip","Oops, slippery space banana. Lose 1 point.","back",1],
+["Frozen in time","The paradox froze you. Sit out the next bomb.","skip",0],
+["Lost signal","Lost signal – you sit out the next bomb.","skip",0],
+["Cosmic gift","The paradox helps everyone else: all other players get 1 point.","others",1]
+];
+
+const EFFECTS={back:"Lose N points (max 5)",skip:"Sit out the next bomb",others:"Others get N points",task:"Fun task (or lose N points, max 5)"};
+const BOMBS={classic:["💣","Classic bomb","Solve to pass it on."],reverse:["🔁","Reverse bomb","After every right answer the direction flips!"],turbo:["⚡","Turbo bomb","Shorter fuse – but right answers give +2 points."],sniper:["🎯","Sniper bomb","Every right answer: YOU choose who gets the bomb next."],blind:["🕶️","Blind bomb","No ticking, no glowing, no warning. Total surprise."],jackpot:["💰","Jackpot bomb","Every right answer adds 1 point to the pot. When it blows, the player who passed it last wins the pot!"],hot:["🌶️","Hot potato","Only 10 seconds per question – too slow counts as wrong!"],theme:["🎭","Theme bomb","Only one kind of card this round:"]};
+const THEMES={G:"❓ Which conditional?",C:"✏️ Complete it",F:"🔍 Find the mistake",K:"🧩 IF + THEN"};
+const PUPS={shield:["🛡️","Shield","Blocks your next Paradox card (automatic)."],skip:["⏭️","Skip","Pass the bomb without answering."],swap:["🔄","Swap","Get a different question."],cool:["🧯","Coolant","The fuse burns 6 seconds slower."]};
+const CHAOS=[["💰","Double points","Every right answer this round is worth double!"],["🤝","Robin Hood","The leader gives 2 points to the player in last place."],["🎁","Gift time","Everyone gets a random power-up."],["🤫","Whisper round","Everyone may only whisper until the bomb explodes!"],["🐢","Underdog start","The player in last place starts with the bomb."],["🧨","Short fuse","This bomb has an extra short fuse."],["🙃","Left hand only","Everyone may only use their left hand this round!"]];
+const DEF_SET={rounds:8,fuse:1,mixed:true,say:true};
+const FUSES=[[30,60,"Short (30–60 s)"],[40,80,"Normal (40–80 s)"],[60,110,"Long (60–110 s)"]];
+function defaultDecks(){return {v:1,guess:GC.map(([s,t])=>({s,t})),comp:CC.map(([s,o,a,t])=>({s,o:o.slice(),a,t})),fix:FX.map(([s,o,a,t])=>({s,o:o.slice(),a,t})),ifs:IFS.map(([s,k])=>({s,k})),thens:THS.map(([s,k])=>({s,k})),make:MK.map(([t,p])=>({t,p})),temple:PC.map(([t,x,e,n])=>({t,x,e,n})),set:Object.assign({},DEF_SET)}}
+function str(s,max){return typeof s==="string"?s.replace(/[\u0000-\u0008\u000b-\u001f\u007f​-‏‪-‮]/g,"").trim().slice(0,max||300):""}
+function int(v,lo,hi,d){v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d}
+function sanitize(raw){const d=defaultDecks();if(!raw||typeof raw!=="object")return d;const A=x=>Array.isArray(x)?x.slice(0,800):null;const o={v:1};
+ const g=A(raw.guess);o.guess=g?g.map(c=>c&&({s:str(c.s),t:int(c.t,0,4,-1)})).filter(c=>c&&c.s&&c.t>=0):d.guess;
+ const mc=l=>l.map(c=>{if(!c||!Array.isArray(c.o))return null;const op=c.o.slice(0,3).map(x=>str(x,140));if(op.length!==3||op.some(x=>!x))return null;const s=str(c.s);return s?{s,o:op,a:int(c.a,0,2,0),t:int(c.t,0,4,0)}:null}).filter(Boolean);
+ const c=A(raw.comp);o.comp=c?mc(c).filter(x=>x.s.includes("___")):d.comp;const f=A(raw.fix);o.fix=f?mc(f):d.fix;
+ const i=A(raw.ifs);o.ifs=i?i.map(x=>x&&({s:str(x.s),k:IFK[x.k]?x.k:""})).filter(x=>x&&x.s&&x.k):d.ifs;if(o.ifs.length<2)o.ifs=d.ifs;
+ const t=A(raw.thens);o.thens=t?t.map(x=>x&&({s:str(x.s),k:THK[x.k]?x.k:""})).filter(x=>x&&x.s&&x.k):d.thens;if(["P","W","D","H"].some(k=>!o.thens.some(x=>x.k===k)))o.thens=d.thens;
+ const m=A(raw.make);o.make=m?m.map(x=>x&&({t:int(x.t,0,4,-1),p:str(x.p,160)})).filter(x=>x&&x.t>=0):d.make;
+ const p=A(raw.temple);o.temple=p?p.map(x=>{if(!x)return null;const tt=str(x.t,60),tx=str(x.x);if(!tt||!tx)return null;const e=EFFECTS[x.e]?x.e:"task";return {t:tt,x:tx,e,n:int(x.n,0,e==="others"?3:5,0)}}).filter(Boolean):d.temple;if(!o.temple.length)o.temple=d.temple;
+ if(!o.guess.length&&!o.comp.length&&!o.fix.length)o.guess=d.guess;
+ const s=raw.set&&typeof raw.set==="object"?raw.set:{};o.set={rounds:[5,8,10,12].includes(+s.rounds)?+s.rounds:8,fuse:int(s.fuse,0,2,1),mixed:s.mixed!==false,say:s.say!==false};return o}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==="function");
+const AVATARS=["🦊","🐸","🐼","🐙","🦄","🤖","👽","🦖","🐯","🐧","🦉","🐝","🐨","🍕","🧙","👻"];
+const COLORS=["#f43f5e","#22d3ee","#facc15","#a78bfa","#34d399","#fb923c","#ec4899","#84cc16"];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function clean(s,n){return String(s||"").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,"").trim().slice(0,n||16)}
+function safeAv(a){return AVATARS.includes(a)?a:"🦊"}
+function col(i){return COLORS[(i|0)%8]}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function range(n){return [...Array(n).keys()]}
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function cname(t){return (CONDS[t]||["?"])[0]}
+
+/* ================= ART ================= */
+function bombArt(digits,p){p=p||"x";return `<defs><radialGradient id="${p}bb" cx="35%" cy="32%"><stop offset="0" stop-color="#5b5470"/><stop offset=".55" stop-color="#1c1730"/><stop offset="1" stop-color="#07050d"/></radialGradient><linearGradient id="${p}fz" x1="0" x2="1"><stop offset="0" stop-color="#8b6b4a"/><stop offset="1" stop-color="#d9b48a"/></linearGradient></defs>
+ <path d="M108 52 C 118 30, 140 34, 146 18" fill="none" stroke="url(#${p}fz)" stroke-width="7" stroke-linecap="round"/>
+ <rect x="86" y="44" width="30" height="20" rx="5" fill="#2c2540" stroke="#7c6fa8" stroke-width="3"/>
+ <circle cx="100" cy="120" r="66" fill="url(#${p}bb)" stroke="#7c6fa8" stroke-width="3"/>
+ <ellipse cx="78" cy="96" rx="18" ry="11" fill="#fff" opacity=".18" transform="rotate(-30 78 96)"/>
+ <rect x="62" y="110" width="76" height="30" rx="7" fill="#05030a" stroke="#ff4d2e" stroke-width="2"/>
+ <text x="100" y="133" text-anchor="middle" font-family="Bungee, monospace" font-size="21" fill="#ff4d2e" class="dig">${digits||"??:??"}</text>
+ <g class="spark" style="transform-origin:146px 18px"><circle cx="146" cy="18" r="9" fill="#ffd23f"/><path d="M146 2 L150 14 L162 18 L150 22 L146 34 L142 22 L130 18 L142 14 Z" fill="#fff6b0"/></g>`}
+
+/* ================= SOUND ================= */
+let AC=null,muted=load("pb-mute")==="1";
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,type,vol,t0){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.value=f;const t=t0||a.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function noise(d,vol,freq){const a=ac(),b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,1.6);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type="lowpass";f.frequency.value=freq||900;g.gain.value=vol||.3;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
+function sfx(k){if(muted)return;try{const a=ac();let t=a.currentTime;
+ if(k==="boom"){noise(2.2,1,300);noise(.6,.6,2000);tone(55,1.2,"sine",.4);return}
+ if(k==="tick"){tone(1400,.025,"square",.05);return}
+ if(k==="tock"){tone(900,.03,"square",.045);return}
+ if(k==="light"){noise(.8,.25,4000);return}
+ const S={ok:[[523,.07],[659,.07],[784,.07],[1046,.16]],bad:[[220,.14,"sawtooth"],[150,.25,"sawtooth"]],pass:[[300,.08],[600,.08],[900,.1]],wild:[[700,.06],[1050,.06],[1400,.12]],pen:[[196,.3,"sawtooth"],[165,.4,"sawtooth"]],win:[[523,.12],[659,.12],[784,.12],[1046,.12],[784,.1],[1046,.45]],pick:[[880,.04]],pop:[[1200,.04]]}[k];
+ if(!S)return;S.forEach(([f,d,ty])=>{tone(f,d,ty,.1,t);t+=d*.9})}catch(e){}}
+
+/* ================= FX ================= */
+let fwT=0;function fireworks(ms){const cv=$("#fw"),ctx=cv.getContext("2d");let parts=[];const t0=Date.now();cancelAnimationFrame(fwT);
+ const loop=()=>{const W=cv.width=innerWidth,H=cv.height=innerHeight;if(Math.random()<.09&&Date.now()-t0<ms){const x=W*(.1+Math.random()*.8),y=H*(.1+Math.random()*.4),h=Math.random()*360;for(let i=0;i<70;i++){const a=Math.random()*7,v=1.5+Math.random()*4.5;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:70+Math.random()*30,h})}}
+  ctx.clearRect(0,0,W,H);parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.l--;ctx.fillStyle=`hsla(${p.h},100%,65%,${p.l/100})`;ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fill()}
+  if(parts.length||Date.now()-t0<ms)fwT=requestAnimationFrame(loop);else ctx.clearRect(0,0,W,H)};loop()}
+function toast(t,s,c,snd){const e=$("#toast");e.querySelector(".t").textContent=t;e.querySelector(".s").textContent=s||"";e.style.color=c||"#fff";e.classList.add("on");if(snd)sfx(snd);clearTimeout(e._h);e._h=setTimeout(()=>e.classList.remove("on"),1300)}
+function explode(name){const b=$("#boom");b.classList.remove("on");b.getBoundingClientRect();b.querySelector(".s").textContent=name?`${name}'s timeline exploded!`:"";b.classList.add("on");sfx("boom");
+ document.body.classList.remove("shake");document.body.getBoundingClientRect();document.body.classList.add("shake");try{navigator.vibrate&&navigator.vibrate([200,80,300])}catch(e){}
+ const em=["💥","⚡","🕰️","🔥","💫","⏳"];for(let i=0;i<30;i++){const s=document.createElement("span");s.className="debris";s.textContent=em[i%em.length];s.style.left="50%";s.style.top="45%";const a=Math.random()*7,r=200+Math.random()*400;s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");s.style.setProperty("--r",(Math.random()*900-450)+"deg");document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}
+ clearTimeout(b._h);b._h=setTimeout(()=>b.classList.remove("on"),1900)}
+function passScreen(p){const e=$("#pass");e.querySelector(".a").textContent=safeAv(p.a);e.querySelector(".t").textContent=`➜ ${p.n}!`;e.classList.add("on");sfx("pass");clearTimeout(e._h);e._h=setTimeout(()=>e.classList.remove("on"),1300)}
+function floatReact(rx){const s=document.createElement("div");s.className="floater";s.innerHTML=`${esc(rx.e)}<small>${esc(rx.p)}</small>`;const b=$("#table").getBoundingClientRect();s.style.left=(b.left+b.width*(.2+Math.random()*.6))+"px";s.style.top=(b.top+b.height*.7)+"px";document.body.appendChild(s);sfx("pop");setTimeout(()=>s.remove(),2100)}
+
+/* ================= DECKS / STORAGE ================= */
+let D=defaultDecks(),dbNS=null,canDb=null,deckSrc="default";
+function applyDecks(raw,src){D=sanitize(raw);deckSrc=src;if(cur==="editor"&&!edDirty){E=JSON.parse(JSON.stringify(D));renderEditor()}}
+async function initDecks(){const s=load("pb-decks1");let loc=null;if(s)try{loc=JSON.parse(s)}catch(e){}if(loc)applyDecks(loc,"local");if(!IN_CLAUDE){edStatus();return}
+ let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use("db").catch(()=>null),window.claude.use("user").catch(()=>null)])}catch(e){}dbNS=db;if(!db){edStatus();return}
+ try{if(user&&typeof user.canEdit==="function"){const c=await user.canEdit();canDb=c===true?true:c===false?false:null}}catch(e){}
+ try{db.doc("decks/bomb1").onSnapshot(sn=>{if(sn.exists){const d=sn.data();if(d&&d.decks&&!(canDb===false&&loc))applyDecks(d.decks,"shared")}edStatus()},()=>{})}catch(e){}edStatus()}
+async function saveDecks(){const c=sanitize(E);if(dbNS&&canDb!==false){try{await dbNS.doc("decks/bomb1").set({decks:c,at:Date.now()});try{localStorage.removeItem("pb-decks1")}catch(e){}applyDecks(c,"shared");return "shared"}catch(e){if(e&&e.code==="invalid_argument")canDb=false;else return "error"}}
+ store("pb-decks1",JSON.stringify(c));applyDecks(c,"local");return "local"}
+
+/* ================= ENGINE (host / local) ================= */
+let st=null,mode=null,myId=null,code="",myNick="",myAv=load("pb-av")||"🦊",cur="home",pending=false,pendT=0,hostGone=false,searchFail=false;
+let G=null,pools={},secret=null,fuseEnd=0,fuseTot=0;
+function newState(set){return {ph:"lobby",pl:[],rd:0,R:set.rounds,fz:set.fuse,mx:set.mixed!==false,say:set.say!==false,h:0,q:null,qid:0,fb:null,heat:0,pen:null,tr:null,vic:-1,ev:null,rx:null,log:[],hn:0,bt:"classic",th:null,ch:-1,mult:1,dir:1,pot:0,lp:-1,qd:0,jw:null}}
+function newPlayer(id,n,a,i){return {id,n:clean(n)||"Player",a:safeAv(a),c:i,pts:0,ok:0,bad:0,boom:0,str:0,best:0,frz:0,off:false,pu:[]}}
+function cp(){return st&&st.pl?st.pl[st.h]:null}
+function addLog(s){st.log.unshift(s);st.log=st.log.slice(0,6)}
+let evN=0;function ev(k,x){st.ev={id:++evN+"-"+(Date.now()%1e5),k,x:x||""}}
+function pick(k,arr){if(!pools[k]||!pools[k].length)pools[k]=shuffle(range(arr.length));return arr[pools[k].pop()]}
+function eligible(i){const p=st.pl[i];return p&&!p.off&&p.frz!==2}
+function nextFrom(i){const n=st.pl.length,d=st.dir||1;for(let k=1;k<=n;k++){const j=((i+k*d)%n+n)%n;if(eligible(j))return j}return i}
+function okT(t){return st.mx||t!==4}
+function newQ(){const kinds=[["G",G.guess.filter(c=>okT(c.t)).length?3:0],["C",G.comp.filter(c=>okT(c.t)).length?2:0],["F",G.fix.filter(c=>okT(c.t)).length?2:0],["K",3],["S",st.say&&G.make.filter(c=>okT(c.t)).length?1:0]];
+ if(st.bt==="theme"&&st.th)kinds.forEach(k=>{if(k[0]!==st.th)k[1]=0});if(!kinds.some(k=>k[1]))kinds[3][1]=3;
+ let tot=kinds.reduce((s,k)=>s+k[1],0),r=Math.random()*tot,k="K";for(const [kk,w] of kinds){if(r<w){k=kk;break}r-=w}let q;
+ if(k==="G"){let c;do{c=pick("G",G.guess)}while(!okT(c.t));q={k,s:c.s,o:range(st.mx?5:4)};secret=c.t}
+ else if(k==="C"||k==="F"){const arr=k==="C"?G.comp:G.fix;let c;do{c=pick(k,arr)}while(!okT(c.t));q={k,s:c.s,o:shuffle(c.o.slice()),t:c.t};secret=c.o[c.a]}
+ else if(k==="K"){const ic=pick("I",G.ifs);let valid={p:["P","W"],s:["D"],pp:["H","D"]}[ic.k];if(!st.mx&&ic.k==="pp")valid=["H"];const vk=valid[Math.random()*valid.length|0];const good=shuffle(G.thens.filter(x=>x.k===vk))[0];const bads=shuffle(G.thens.filter(x=>!valid.includes(x.k))).slice(0,2);q={k,s:ic.s,o:shuffle([good.s,...bads.map(b=>b.s)]),t:typeOf(ic.k,vk)};secret=good.s}
+ else{let c;do{c=pick("S",G.make)}while(!okT(c.t));q={k:"S",t:c.t,p:c.p||"",said:false};secret=null}
+ st.qid++;q.id=st.qid;st.q=q;st.qd=st.bt==="hot"&&q.k!=="S"?Date.now()+10000:0}
+function correctText(){const q=st.q;if(!q)return "";return q.k==="G"?cname(secret):q.k==="S"?CONDS[q.t][4]:secret}
+function startRound(){st.rd++;st.pl.forEach(p=>{if(p.frz===2)p.frz=0;else if(p.frz===1)p.frz=2});
+ if(st.rd>st.R){st.ph="end";ev("end");return}
+ let h=st.vic>=0&&eligible(st.vic)?st.vic:(eligible(st.h)?st.h:nextFrom(st.h));st.h=h;st.ph="arm";st.q=null;st.fb=null;st.pen=null;st.tr=null;st.heat=0;st.dir=1;st.pot=0;st.lp=-1;st.jw=null;st.mult=1;st.qd=0;
+ const keys=Object.keys(BOMBS).filter(k=>k!=="classic"&&k!==st.bt);st.bt=st.rd===1?"classic":keys[Math.random()*keys.length|0];st.th=st.bt==="theme"?Object.keys(THEMES)[Math.random()*4|0]:null;
+ st.ch=st.rd>=2&&Math.random()<.45?Math.random()*CHAOS.length|0:-1;const act=st.pl.filter((x,i)=>eligible(i));
+ if(st.ch===0)st.mult=2;
+ else if(st.ch===1&&act.length>1){const s2=act.slice().sort((a,b)=>b.pts-a.pts);const g=Math.min(2,s2[0].pts);s2[0].pts-=g;s2[s2.length-1].pts+=g;addLog(`🤝 Robin Hood: ${s2[0].n} gives ${g} to ${s2[s2.length-1].n}`)}
+ else if(st.ch===2)act.forEach(x=>{if(x.pu.length<2)x.pu.push(Object.keys(PUPS)[Math.random()*4|0])});
+ else if(st.ch===4&&act.length){const lo=act.slice().sort((a,b)=>a.pts-b.pts)[0];st.h=st.pl.indexOf(lo)}
+ ev("arm")}
+function light(){const f=FUSES[st.fz]||FUSES[1];fuseTot=Math.max(12000,(f[0]+Math.random()*(f[1]-f[0]))*1000*(st.bt==="turbo"?.6:1)*(st.ch===5?.7:1));fuseEnd=Date.now()+fuseTot;st.ph="tick";st.heat=0;newQ();addLog(`🔥 Round ${st.rd}: ${cp().n} lit the fuse!`);ev("light")}
+function onRight(){const p=cp();const g=(st.bt==="turbo"?2:1)*(st.mult||1);p.pts+=g;p.ok++;p.str++;p.best=Math.max(p.best,p.str);st.fb={ok:true,n:p.n,c:correctText(),g};
+ if(st.bt==="jackpot")st.pot++;
+ if(p.str%3===0&&p.pu.length<2){const k=Object.keys(PUPS)[Math.random()*4|0];p.pu.push(k);addLog(`🎁 ${p.n} earned a power-up: ${PUPS[k][1]}`);ev("pu",PUPS[k][0]+" "+PUPS[k][1])}
+ if(st.bt==="reverse")st.dir=-(st.dir||1);
+ const others=st.pl.filter((x,i)=>i!==st.h&&eligible(i)).length;
+ if(others>=2&&(st.bt==="sniper"||Math.random()<.15)){st.ph="wild";st.q=null;addLog(`⚡ ${p.n} got a Wild warp!`);ev("wild");return}
+ passTo(nextFrom(st.h))}
+function passTo(i){st.lp=st.h;st.h=i;st.ph="tick";newQ();ev("pass",cp().n)}
+function onWrong(){const p=cp();p.bad++;p.str=0;fuseEnd=Math.max(Date.now()+1500,fuseEnd-5000);st.fb={ok:false,n:p.n,c:correctText()};addLog(`❌ ${p.n} – the fuse burns faster!`);ev("bad");st.ph="tick";newQ()}
+function boom(){const p=cp();st.vic=st.h;p.boom++;p.str=0;st.ph="boom";st.q=null;st.heat=3;st.qd=0;addLog(`💥 BOOM! ${p.n}'s timeline exploded.`);if(st.bt==="jackpot"&&st.pot>0&&st.lp>=0&&st.lp!==st.h&&st.pl[st.lp]){st.pl[st.lp].pts+=st.pot;st.jw={n:st.pl[st.lp].n,pot:st.pot};addLog(`💰 ${st.pl[st.lp].n} wins the jackpot: +${st.pot}!`)}ev("boom",p.n)}
+function paradox(){const p=st.pl[st.vic];if(p.pu.includes("shield")){p.pu.splice(p.pu.indexOf("shield"),1);st.pen={t:"Shield!",x:"Your shield blocked the Paradox card. Lucky you!",e:"shield",n:0};st.tr=null;addLog(`🛡️ ${p.n}'s shield blocked the Paradox card!`);st.ph="pen";ev("pen");return}const c=pick("P",G.temple);st.pen={t:c.t,x:c.x,e:c.e,n:c.n};st.tr=null;
+ if(c.e==="back")p.pts=Math.max(0,p.pts-c.n);else if(c.e==="skip")p.frz=1;else if(c.e==="others")st.pl.forEach(x=>{if(x!==p&&!x.off)x.pts+=c.n});else if(c.e==="task"&&c.n>0)st.tr="wait";
+ addLog(`🃏 ${p.n} drew: ${c.t}`);st.ph="pen";ev("pen")}
+function doAction(pid,a,isHost){if(!st||!a||typeof a.k!=="string")return false;const p=cp();const mine=!!p&&p.id===pid;const vic=st.pl[st.vic];const isVic=!!vic&&vic.id===pid;
+ switch(a.k){
+  case "start":if(isHost&&st.ph==="lobby"&&st.pl.filter(x=>!x.off).length>=1){G=sanitize(D);pools={};st.R=G.set.rounds;st.rd=0;st.vic=-1;st.h=Math.random()*st.pl.length|0;startRound();return true}return false;
+  case "cfg":if(isHost&&st.ph==="lobby"&&a.v&&typeof a.v==="object"){if([5,8,10,12].includes(a.v.r))st.R=a.v.r;if([0,1,2].includes(a.v.f))st.fz=a.v.f;if(typeof a.v.m==="boolean")st.mx=a.v.m;if(typeof a.v.s==="boolean")st.say=a.v.s;return true}return false;
+  case "light":if(st.ph==="arm"&&(mine||isHost)){light();return true}return false;
+  case "ans":if(st.ph==="tick"&&mine&&st.q&&st.q.k!=="S"&&Number.isInteger(a.v)&&a.v>=0&&a.v<st.q.o.length){const q=st.q;const ok=q.k==="G"?q.o[a.v]===secret:q.o[a.v]===secret;if(ok){addLog(`✅ ${p.n} got it right`);onRight()}else onWrong();return true}return false;
+  case "said":if(st.ph==="tick"&&mine&&st.q&&st.q.k==="S"&&!st.q.said){st.q.said=true;st.q.txt=clean(typeof a.v==="string"?a.v:"",140);ev("said");return true}return false;
+  case "judge":if(st.ph==="tick"&&st.q&&st.q.k==="S"&&st.q.said&&(isHost&&mode==="local"||!mine&&st.pl.some(x=>x.id===pid&&!x.off)||(mine&&st.pl.filter(x=>!x.off).length<2))){if(a.v===true){addLog(`✅ ${p.n}'s sentence was accepted`);onRight()}else onWrong();return true}return false;
+  case "target":if(st.ph==="wild"&&mine&&Number.isInteger(a.v)&&a.v!==st.h&&eligible(a.v)){addLog(`⚡ ${p.n} warps the bomb to ${st.pl[a.v].n}!`);passTo(a.v);return true}return false;
+  case "pen":if(st.ph==="boom"&&(isVic||isHost)){paradox();return true}return false;
+  case "task":if(st.ph==="pen"&&st.tr==="wait"&&(isVic||isHost)){const n=st.pen.n;if(a.v===true){st.tr="ok";addLog(`💪 ${vic.n} did it!`)}else{st.tr="fail";vic.pts=Math.max(0,vic.pts-n);addLog(`🏃 ${vic.n} loses ${n} points.`)}return true}return false;
+  case "next":if(st.ph==="pen"&&st.tr!=="wait"&&(isVic||isHost)){startRound();return true}return false;
+  case "again":if(isHost&&st.ph==="end"){st.pl=st.pl.filter(x=>!x.off);st.pl.forEach(x=>{x.pts=0;x.ok=0;x.bad=0;x.boom=0;x.str=0;x.best=0;x.frz=0});st.rd=0;st.vic=-1;st.log=[];G=sanitize(D);pools={};startRound();return true}return false;
+  case "skip":if(isHost&&(st.ph==="tick"||st.ph==="wild")){addLog("⏭ The host passed the bomb on.");passTo(nextFrom(st.h));return true}return false;
+  case "use":if(st.ph==="tick"&&mine&&typeof a.v==="string"&&a.v!=="shield"&&p.pu.includes(a.v)){p.pu.splice(p.pu.indexOf(a.v),1);ev("use",PUPS[a.v][0]+" "+PUPS[a.v][1]);if(a.v==="skip"){addLog(`⏭️ ${p.n} skipped the question!`);passTo(nextFrom(st.h))}else if(a.v==="swap"){addLog(`🔄 ${p.n} swapped the question.`);newQ()}else if(a.v==="cool"){fuseEnd+=6000;addLog(`🧯 ${p.n} cooled the fuse.`)}return true}return false;
+  case "react":{const e=["👏","😂","😱","🔥","💣","🙈"].includes(a.v)?a.v:null;const q=st.pl.find(x=>x.id===pid);if(!e||!q)return false;st.rx={id:(st.rx?st.rx.id:0)+1,e,p:q.n};return true}
+ }return false}
+let lastHeat=-1;
+setInterval(()=>{if(!st||!(mode==="host"||mode==="local"))return;if(["tick","wild"].includes(st.ph)){const left=fuseEnd-Date.now();const f=left/fuseTot;const h=f>.5?0:f>.25?1:f>.1?2:3;if(left<=0){boom();commit();return}if(st.bt==="hot"&&st.ph==="tick"&&st.qd&&Date.now()>st.qd){addLog("🌶️ Too slow!");onWrong();commit();return}if(h!==st.heat){st.heat=h;commit()}}},100);
+function commit(){if(mode==="host")NETH.publish();render()}
+function act(k,v){if(!st)return;const a={k,v:v===undefined?null:v};
+ if(mode==="local"){const p=cp();const vic=st.pl[st.vic];const actor=["pen","task","next"].includes(k)&&vic?vic.id:p?p.id:"";if(doAction(actor,a,true))commit()}
+ else if(mode==="host"){if(doAction(myId,a,true))commit()}
+ else if(mode==="client"){NETC.send(a);if(k!=="react"){pending=true;clearTimeout(pendT);pendT=setTimeout(()=>{pending=false;render()},3000);render()}}}
+
+/* ================= NETWORK ================= */
+let NETKIND=null,roomNS=null,nr=null,unsub=null,peer=null,conn=null,conns=new Map(),actN=0,seen={},lastG=null,since=0,off=0;
+const PFX="paradox-bomb-v1-";
+async function initNet(){if(IN_CLAUDE){try{roomNS=await window.claude.use("room")}catch(e){}if(roomNS){NETKIND="room";return true}return false}
+ for(const src of ["https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"]){try{await loadScript(src);if(window.Peer){NETKIND="peer";return true}}catch(e){}}return false}
+function hostJoin(id,n,a){if(st.pl.find(x=>x.id===id))return false;if(st.pl.filter(x=>!x.off).length>=8||st.ph==="end")return false;const p=newPlayer(id,n,a,st.pl.length);if(st.ph!=="lobby")p.frz=2;st.pl.push(p);addLog(`👋 ${p.n} joined.`);ev("join");return true}
+function hostLeave(id){const i=st.pl.findIndex(x=>x.id===id);if(i<0)return false;if(st.ph==="lobby"){st.pl.splice(i,1);st.pl.forEach((p,j)=>p.c=j);return true}st.pl[i].off=true;addLog(`🚪 ${st.pl[i].n} left.`);if(i===st.h&&["tick","wild","arm"].includes(st.ph)){st.h=nextFrom(i);if(st.ph!=="arm")newQ()}if(st.ph==="boom"&&i===st.vic){paradox()}return true}
+const NETH={publish(){st.hn=Date.now();if(NETKIND==="room"&&nr){let s=JSON.stringify(st);while(s.length>3800&&st.log.length){st.log.pop();s=JSON.stringify(st)}nr.presence({g:JSON.parse(s)}).catch(()=>{})}else if(NETKIND==="peer"){for(const c of conns.values())if(c.open)try{c.send({t:"st",g:st})}catch(e){}}}};
+const NETC={send(a){if(NETKIND==="room"&&nr){actN++;nr.presence({act:{n:actN,k:a.k,v:a.v}}).catch(()=>{})}else if(NETKIND==="peer"&&conn&&conn.open)conn.send({t:"act",a})}};
+function gotState(g){if(!g||typeof g!=="object"||!Array.isArray(g.pl))return;st=g;off=(Number(g.hn)||Date.now())-Date.now();hostGone=false;pending=false;render()}
+function roomHost(ch){let c2=false;for(const p of ch.peers)if(p.sameTab&&!myId)myId=p.peer;
+ if(myId&&!st.pl.find(x=>x.id===myId)&&st.ph==="lobby"){st.pl.unshift(newPlayer(myId,myNick,myAv,0));st.pl.forEach((p,j)=>p.c=j);c2=true}
+ for(const p of ch.peers){if(p.sameTab||p.kind!=="viewer")continue;const pr=p.presence||{};if(typeof pr.nick!=="string"||pr.role==="host")continue;if(hostJoin(p.peer,pr.nick,pr.av))c2=true;
+  const a=pr.act;if(st.pl.find(x=>x.id===p.peer)&&a&&typeof a==="object"&&typeof a.n==="number"&&a.n>(seen[p.peer]||0)){seen[p.peer]=a.n;doAction(p.peer,a,false);c2=true}}
+ for(const p of ch.left)if(!p.sameTab&&hostLeave(p.peer))c2=true;if(c2)commit()}
+function roomClient(ch){for(const p of ch.peers)if(p.sameTab)myId=p.peer;const hs=ch.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.role==="host"&&p.presence.g&&Array.isArray(p.presence.g.pl));hs.sort((a,b)=>(a.presence.since||0)-(b.presence.since||0));const h=hs[0];
+ if(h){if(h.presence.g!==lastG){lastG=h.presence.g;gotState(lastG)}}else if(st&&!hostGone){hostGone=true;render()}}
+function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let i=0;i<4;i++)c+=A[Math.random()*A.length|0];return c}
+async function enterRoom(asHost){myNick=clean($("#nick").value)||"Player";store("pb-nick",myNick);$("#homeErr").classList.add("hidden");
+ if(!NETKIND){showErr("Online play isn't available here.");return}
+ if(!asHost){code=($("#jcode").value||"").toUpperCase().replace(/[^A-Z]/g,"");if(code.length!==4){showErr("Please enter the 4-letter room code.");return}}else code=newCode();
+ $("#bCreate").disabled=$("#bJoin").disabled=true;seen={};actN=0;myId=null;lastG=null;hostGone=false;searchFail=false;resetView();
+ try{
+  if(NETKIND==="room"){nr=await roomNS.join("pb-"+code.toLowerCase());
+   if(asHost){mode="host";st=newState(D.set);since=Date.now();nr.presence({nick:myNick,av:myAv,role:"host",since}).catch(()=>{});unsub=nr.onPeers(roomHost);NETH.publish()}
+   else{mode="client";st=null;nr.presence({nick:myNick,av:myAv}).catch(()=>{});unsub=nr.onPeers(roomClient);setTimeout(()=>{if(!st&&mode==="client"){searchFail=true;render()}},8000)}}
+  else if(asHost){await new Promise((res,rej)=>{let tries=0;const open=()=>{peer=new window.Peer(PFX+code);let ok=false;
+    peer.on("open",id=>{ok=true;myId=id;res()});peer.on("error",e=>{if(!ok&&e&&e.type==="unavailable-id"&&tries++<4){peer.destroy();code=newCode();open()}else if(!ok)rej(e)});
+    peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+    peer.on("connection",c=>{c.on("data",m=>{if(!m||typeof m!=="object"||!st)return;if(m.t==="hello"){conns.set(c.peer,c);if(hostJoin(c.peer,m.nick,m.av))commit();else NETH.publish()}else if(m.t==="act"&&m.a&&typeof m.a==="object"){if(doAction(c.peer,m.a,false))commit();else NETH.publish()}});
+     c.on("close",()=>{conns.delete(c.peer);if(st&&hostLeave(c.peer))commit()});c.on("error",()=>{})})};open()});
+   mode="host";st=newState(D.set);st.pl.push(newPlayer(myId,myNick,myAv,0))}
+  else{await new Promise((res,rej)=>{peer=new window.Peer();peer.on("open",id=>{myId=id;conn=peer.connect(PFX+code,{reliable:true});
+     conn.on("open",()=>{conn.send({t:"hello",nick:myNick,av:myAv});res()});conn.on("data",m=>{if(m&&m.t==="st")gotState(m.g)});conn.on("close",()=>{if(st&&!hostGone){hostGone=true;render()}})});
+    peer.on("error",e=>rej(e));setTimeout(()=>rej({type:"timeout"}),12000)});mode="client";st=null}
+ }catch(e){$("#bCreate").disabled=$("#bJoin").disabled=false;cleanup();mode=null;showErr(e&&e.type==="peer-unavailable"?"No game found with this code.":"Couldn't connect ("+(e&&(e.type||e.code)||"error")+"). Try again.");return}
+ $("#bCreate").disabled=$("#bJoin").disabled=false;show("lobby");render()}
+function cleanup(){if(unsub){try{unsub()}catch(e){}unsub=null}if(nr){nr.leave().catch(()=>{});nr=null}if(peer){try{peer.destroy()}catch(e){}peer=null}conn=null;conns.clear()}
+function leave(){cleanup();st=null;mode=null;myId=null;hostGone=false;$("#endv").classList.remove("on");cancelAnimationFrame(fwT);show("home")}
+function showErr(t){const e=$("#homeErr");e.textContent=t;e.classList.remove("hidden")}
+
+/* ================= RENDER ================= */
+let lastEv="",lastQ=-1,lastRx=-1,typing="";
+function resetView(){lastEv="";lastQ=-1;lastRx=-1;typing=""}
+function show(id){cur=id;document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));scrollTo(0,0)}
+function meIdx(){return st?st.pl.findIndex(x=>x.id===myId):-1}
+function render(){try{if(cur==="editor"||cur==="local"&&!st)return;
+ if(!st){if(mode==="client"){if(cur!=="lobby")show("lobby");renderLobby()}else if(cur!=="home")show("home");return}
+ if(st.ph==="lobby"){if(cur!=="lobby")show("lobby");renderLobby()}else{if(cur!=="game")show("game");renderGame()}
+ if(st.ev&&st.ev.id!==lastEv){const first=lastEv==="";lastEv=st.ev.id;if(!first)onEvent(st.ev)}
+ if(st.rx&&st.rx.id!==lastRx){if(lastRx!==-1)floatReact(st.rx);lastRx=st.rx.id}else if(!st.rx)lastRx=0
+}catch(e){console.error(e)}}
+function cfgHTML(set,pre){return `<div><label>Rounds (bombs)</label><select id="${pre}R">${[5,8,10,12].map(v=>`<option ${set.R===v?"selected":""}>${v}</option>`).join("")}</select></div>
+ <div><label>Fuse</label><select id="${pre}F">${FUSES.map((f,i)=>`<option value="${i}" ${set.fz===i?"selected":""}>${f[2]}</option>`).join("")}</select></div>
+ <div><label>Mixed conditional</label><select id="${pre}M"><option value="1" ${set.mx?"selected":""}>On</option><option value="0" ${!set.mx?"selected":""}>Off</option></select></div>
+ <div><label>“Say a sentence” cards</label><select id="${pre}S"><option value="1" ${set.say?"selected":""}>On</option><option value="0" ${!set.say?"selected":""}>Off</option></select></div>`}
+function readCfg(pre){return {r:+$("#"+pre+"R").value,f:+$("#"+pre+"F").value,m:$("#"+pre+"M").value==="1",s:$("#"+pre+"S").value==="1"}}
+function renderLobby(){$("#lCode").textContent=code||"----";const pl=st?st.pl.filter(x=>!x.off):[];
+ $("#lPlayers").innerHTML=pl.length?pl.map((p,i)=>`<li><span class="dot" style="background:${col(p.c)}">${safeAv(p.a)}</span>${esc(p.n)}${p.id===myId?' <span class="small">(you)</span>':""}${i===0?' <span class="small">· host</span>':""}</li>`).join(""):'<li class="small">…</li>';
+ const h=mode==="host";$("#hostCtl").classList.toggle("hidden",!h);$("#bInvite").classList.toggle("hidden",IN_CLAUDE||!code);
+ if(h){if(!$("#hCfg").dataset.done){$("#hCfg").innerHTML=cfgHTML(st,"h");$("#hCfg").dataset.done=1}$("#bStart").disabled=pl.length<2}
+ $("#lWait").textContent=h?(pl.length<2?"Waiting for at least 1 more player…":`${pl.length} players ready!`):st?"Waiting for the host to start…":searchFail?"No game found with this code.":"Looking for the game…"}
+function seatPos(i,n){const a=-Math.PI/2+i*2*Math.PI/n;return [50+40*Math.cos(a),50+38*Math.sin(a)]}
+let digT=0;
+function renderTable(){const t=$("#table");const n=st.pl.length;t.querySelectorAll(".seat").forEach(e=>e.remove());
+ st.pl.forEach((p,i)=>{const [x,y]=seatPos(i,n);const d=document.createElement("div");d.className="seat"+(i===st.h&&["arm","tick","wild"].includes(st.ph)?" hold":"")+(p.frz===2?" frz":"")+(p.off?" off":"");d.style.left=x+"%";d.style.top=y+"%";
+  d.innerHTML=`<span class="a" style="background:${col(p.c)}">${safeAv(p.a)}${p.boom?`<span class="boom">💥${p.boom}</span>`:""}</span><span class="n">${esc(p.n)}${mode!=="local"&&p.id===myId?" (you)":""}</span><span class="p">${p.pts} ⭐</span>${p.pu&&p.pu.length?`<span class="pu">${p.pu.map(k=>PUPS[k][0]).join("")}</span>`:""}`;t.appendChild(d)});
+ const b=$("#bomb");const live=["tick","wild"].includes(st.ph);b.classList.toggle("idle",!live);
+ if(["arm","tick","wild"].includes(st.ph)&&st.pl[st.h]){const [x,y]=seatPos(st.h,n);b.style.left=(50+(x-50)*.38)+"%";b.style.top=(50+(y-50)*.32)+"%"}else{b.style.left="50%";b.style.top="50%"}
+ b.style.visibility=st.ph==="boom"||st.ph==="pen"||st.ph==="end"?"hidden":"visible";
+ const heat=live&&st.bt!=="blind"?st.heat|0:0;const hc=["#22d3ee","#ffd23f","#ff9f1c","#ff2e2e"][heat];b.style.setProperty("--hc",hc);b.style.setProperty("--gl",[10,16,24,34][heat]+"px");b.style.setProperty("--ps",[1.2,.8,.45,.22][heat]+"s")}
+function heatPct(){return 100-[10,40,70,95][st.heat|0]}
+function optHTML(q,can){if(q.k==="G")return `<div class="opts two">${q.o.map((t,v)=>`<button class="opt" data-ans="${v}" ${can?"":"disabled"}><span class="ic">${CONDS[t][5]}</span>${esc(cname(t))}</button>`).join("")}</div>`;
+ return `<div class="opts">${q.o.map((o,v)=>`<button class="opt" data-ans="${v}" ${can?"":"disabled"}>${["A","B","C"][v]}) ${q.k==="K"?"…":""}${esc(o)}</button>`).join("")}</div>`}
+function qHTML(can){const q=st.q;if(!q)return "";const T={G:["❓ Which conditional?","Which conditional is this sentence?"],C:["✏️ Complete it!","Which words fit in the gap?"],F:["🔍 Find the mistake!","This sentence is wrong – which version is correct?"],K:["🧩 IF + THEN","Which ending fits the grammar?"],S:["🗣️ Say it!","Say your own sentence with the…"]}[q.k];
+ let s;if(q.k==="C")s=esc(q.s).replace("___",'<span class="gap"></span>');else if(q.k==="F")s=`<span class="wrong">${esc(q.s)}</span>`;else if(q.k==="K")s=esc(q.s)+'<span class="gap"></span>';else if(q.k==="G")s=esc(q.s);else s="";
+ let h=`<div class="card ${q.k} ${q.id!==lastQ?"flip":""}" id="qcard"><div class="hd"><span>${T[0]}</span><span>#${q.id}</span></div><div class="bd"><div class="task">${T[1]}</div>`;
+ if(q.k==="S"){const C=CONDS[q.t];h+=`<div class="big-t" style="color:${C[6]}">${C[5]} ${esc(C[0])}</div>${q.p?`<div class="sent" style="font-size:18px;text-align:center">${esc(q.p)}</div>`:""}<div class="frm" style="justify-content:center"><span class="if" style="border-color:${C[6]}">${esc(C[1])}</span>,<span class="mn" style="background:${C[6]}">${esc(C[2])}</span></div>`;
+  if(!q.said){h+=can?`<input id="sayTxt" maxlength="140" placeholder="Type it – or just say it out loud" value="${esc(typing)}" style="margin-top:8px"><button class="btn hot w" style="margin-top:8px" data-act="said">🗣️ I said it!</button>`:""}
+  else{h+=`${q.txt?`<div class="sent" style="margin-top:8px;font-size:18px">“${esc(q.txt)}”</div>`:""}<div class="task" style="margin-top:10px">Is it a correct ${esc(C[0])}?</div>`;const mi=meIdx();const solo=st.pl.filter(x=>!x.off).length<2;
+   if(mode==="local"||(mi>=0&&mi!==st.h)||(mi===st.h&&solo))h+=`<div class="row"><button class="btn g w" data-act="jyes">✅ Correct</button><button class="btn r w" data-act="jno">❌ Wrong</button></div>${mode==="local"?'<p class="small" style="margin:6px 0 0">The others decide – quick!</p>':'<p class="small" style="margin:6px 0 0">First vote decides – be fair!</p>'}`;
+   else h+='<p class="small">The others are deciding…</p>'}}
+ else h+=`<div class="sent">${s}</div>`+optHTML(q,can);
+ return h+"</div></div>"}
+function renderGame(){const p=cp();const mi=meIdx();const myTurn=mode==="local"||(p&&p.id===myId);const can=myTurn&&!pending&&!hostGone;
+ $("#rInfo").textContent=st.ph==="end"?"Game over":`Bomb ${Math.min(st.rd,st.R)}/${st.R}`;$("#bMute").textContent=muted?"🔇":"🔊";
+ renderTable();
+ const ae=document.activeElement;const isTyping=ae&&ae.id==="sayTxt";if(isTyping)typing=ae.value;
+ let h="";const pn=p?`<span style="font-size:24px">${safeAv(p.a)}</span>`:"";
+ if(hostGone)h=`<div class="wait">📡 The host has left – the game can't continue.</div>`;
+ else if(st.ph==="arm"){const B=BOMBS[st.bt]||BOMBS.classic,C=st.ch>=0?CHAOS[st.ch]:null;h=`<div class="qhead">${pn}<div class="who">Round ${st.rd}/${st.R} · ${esc(p.n)} starts</div></div><div class="btype"><span class="bi">${B[0]}</span><b>${esc(B[1])}</b><div>${esc(B[2])}${st.th?" "+esc(THEMES[st.th]):""}</div></div>${C?`<div class="chaos"><span class="ci">${C[0]}</span><div><b>CHAOS: ${esc(C[1])}</b>${esc(C[2])}</div></div>`:""}`+(can?`<button class="btn hot w big" data-act="light">🔥 Light the fuse</button>`:`<p class="small" style="text-align:center">Waiting for ${esc(p.n)} to light the fuse…</p>`)}
+ else if(st.ph==="tick"){const B=BOMBS[st.bt]||BOMBS.classic;h=`<div class="qhead">${pn}<div class="who">${mode==="local"?esc(p.n)+" – defuse!":p.id===myId?"YOU have the bomb!":esc(p.n)+" is defusing…"}</div><span class="tchip">${B[0]} ${esc(B[1])}${st.mult>1?" · x2":""}</span>${st.bt==="jackpot"?`<span class="pot">💰${st.pot}</span>`:""}</div>${st.bt==="blind"?"":`<div class="heatbar"><i style="width:${heatPct()}%"></i></div>`}${st.qd?'<div class="qbar"><i id="qbar"></i></div>':""}`;
+  if(st.fb)h+=`<div class="fb ${st.fb.ok?"ok":"bad"}">${st.fb.ok?"✅ "+esc(st.fb.n)+" was right (+"+(st.fb.g||1)+")":"❌ "+esc(st.fb.n)+" was wrong – fuse burns faster! Correct: "+esc(st.fb.c)}</div>`;
+  h+=qHTML(can);if(p.pu&&p.pu.length)h+=`<div class="pups">${p.pu.map(k=>`<button class="pupb" ${k==="shield"||!can?"disabled":""} data-use="${k}" title="${esc(PUPS[k][2])}">${PUPS[k][0]} ${esc(PUPS[k][1])}${k==="shield"?" (auto)":""}</button>`).join("")}</div>`;if(!myTurn)h+=`<p class="small" style="text-align:center">Only ${esc(p.n)} can answer. Cheer (or panic) with the buttons below the table!</p>`;
+  if(mode==="host"&&p&&p.id!==myId)h+='<button class="btn ghost xs" data-act="skip">⏭ Pass on (if a player is stuck)</button>'}
+ else if(st.ph==="wild"){h=`<div class="qhead">${pn}<div class="who">⚡ WILD WARP!</div></div><div class="heatbar"><i style="width:${heatPct()}%"></i></div><div class="wait">${esc(p.n)} may choose who gets the bomb!</div>`;
+  if(can)h+=`<div class="targets">${st.pl.map((x,i)=>i!==st.h&&eligible(i)?`<button data-target="${i}"><span style="font-size:30px">${safeAv(x.a)}</span>${esc(x.n)}</button>`:"").join("")}</div>`}
+ else if(st.ph==="boom"){const v=st.pl[st.vic];const canV=mode==="local"||(v&&v.id===myId)||mode==="host";h=`<div class="wait" style="border-color:var(--hot)"><div style="font-size:54px">💥</div><b>${esc(v.n)}</b>'s timeline exploded!${st.jw?`<div class="pot" style="margin-top:6px">💰 ${esc(st.jw.n)} wins the jackpot: +${st.jw.pot}</div>`:""}</div>`+(canV&&!pending?`<button class="btn hot w big" data-act="pen">🃏 Draw a Paradox card</button>`:`<p class="small" style="text-align:center">${esc(v.n)} draws a Paradox card…</p>`)}
+ else if(st.ph==="pen"){const v=st.pl[st.vic],c=st.pen,n=c.n|0;const canV=(mode==="local"||(v&&v.id===myId)||mode==="host")&&!pending;
+  h=`<div class="pcard"><div class="small" style="color:#4c2a85;font-weight:700">PARADOX CARD for ${esc(v.n)}</div><div class="tt">${esc(c.t)}</div><div class="tx">${esc(c.x)}</div><div class="ef">${{back:`➖ ${n} points`,skip:"❄️ sit out next bomb",others:`🎁 others +${n}`,task:n?`🎯 do it – or −${n} points`:"🎭 do it!",shield:"🛡️ blocked"}[c.e]||""}</div></div>`;
+  if(c.e==="task"&&n>0&&st.tr==="wait")h+=canV?`<div class="row"><button class="btn g w" data-task="1">✅ Done it!</button><button class="btn r w" data-task="0">➖ Lose ${n} points</button></div>`:`<p class="small" style="text-align:center">Will ${esc(v.n)} do it – or lose ${n} points? 👀</p>`;
+  else if(st.tr)h+=`<div class="fb ${st.tr==="ok"?"ok":"bad"}">${st.tr==="ok"?"💪 Done!":"🏃 Lost "+n+" points."}</div>`;
+  if(st.tr!=="wait")h+=canV?`<button class="btn hot w big" data-act="next">${st.rd>=st.R?"🏁 Final results":"💣 Next bomb"}</button>`:`<p class="small" style="text-align:center">Waiting for the next bomb…</p>`}
+ else if(st.ph==="end")h=`<div class="wait">🏁 Game over!</div>`;
+ const qp=$("#qpanel");if(!(isTyping&&st.ph==="tick"&&st.q&&st.q.k==="S"&&!st.q.said)){qp.innerHTML=h;if(isTyping){const t=$("#sayTxt");if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}}
+ if(st.q)lastQ=st.q.id;
+ const sorted=st.pl.map((p,i)=>[p,i]).sort((a,b)=>b[0].pts-a[0].pts||a[0].boom-b[0].boom);
+ $("#sb").innerHTML=sorted.map(([p,i])=>`<li class="${i===st.h&&["tick","wild","arm"].includes(st.ph)?"hold":""}" style="${p.off?"opacity:.4":""}"><span class="dot" style="background:${col(p.c)}">${safeAv(p.a)}</span><span class="nm">${esc(p.n)}${p.str>=3?" 🔥":""}${p.frz===2?" ❄️":""}${p.pu&&p.pu.length?" "+p.pu.map(k=>PUPS[k][0]).join(""):""}</span><span class="bm">💥${p.boom}</span><span class="pt">${p.pts}</span></li>`).join("");
+ $("#log").innerHTML=(st.log||[]).map(l=>`<li>${esc(l)}</li>`).join("");
+ $("#reacts").innerHTML=mode==="local"?"":["👏","😂","😱","🔥","💣"].map(e=>`<button data-react="${e}">${e}</button>`).join("");
+ if(st.ph==="end")renderEnd();else $("#endv").classList.remove("on")}
+function renderEnd(){const r=st.pl.filter(x=>!x.off).slice().sort((a,b)=>b.pts-a.pts||a.boom-b.boom);$("#endT").textContent=r[0]?`${safeAv(r[0].a)} ${r[0].n} wins!`:"Game over";
+ const ord=[1,0,2].filter(i=>r[i]),hg=[150,110,80];$("#podium").innerHTML=ord.map(i=>`<div style="height:${hg[i]}px;background:linear-gradient(${col(r[i].c)},#0000)"><span class="a">${safeAv(r[i].a)}</span>${esc(r[i].n)}<span>${r[i].pts} ⭐</span><span>${["🥇","🥈","🥉"][i]}</span></div>`).join("");
+ const best=(f,lo)=>{let b=null;r.forEach(p=>{if((p[f]|0)>0&&(!b||(lo?(p[f]<b[f]):(p[f]>b[f]))))b=p});return b};
+ const A=[["🧠","Grammar Brain","most correct answers",best("ok")],["🔥","Hot Streak","longest streak",best("best")],["💥","Bomb Magnet","most explosions",best("boom")],["🧊","Ice Cold","fewest explosions",r.slice().sort((a,b)=>a.boom-b.boom)[0]]];
+ $("#awards").innerHTML=A.map(([e,t,d,p])=>p?`<div>${e} <b>${t}</b>${esc(p.n)} – ${d}</div>`:"").join("");
+ const ho=mode!=="client";$("#bAgain").classList.toggle("hidden",!ho);$("#endWait").textContent=ho?"":"Waiting for the host…";
+ if(!$("#endv").classList.contains("on")){$("#endv").classList.add("on");fireworks(5000);sfx("win")}}
+function onEvent(e){if(e.k==="light")sfx("light");else if(e.k==="pass"){if(mode==="local"&&cp())passScreen(cp());else{sfx("pass");if(mode==="client"&&cp()&&cp().id===myId){toast("💣 YOUR BOMB!","Answer fast!","#ff9f1c");try{navigator.vibrate&&navigator.vibrate(150)}catch(_){}}}}
+ else if(e.k==="bad"){toast("❌ WRONG","The fuse burns faster!","#f43f5e","bad");const t=$("#table");t.classList.remove("shake");t.getBoundingClientRect();t.classList.add("shake")}
+ else if(e.k==="wild")toast("⚡ WILD WARP","Choose who gets the bomb!","#ffd23f","wild");
+ else if(e.k==="boom")explode(e.x);
+ else if(e.k==="pen")sfx("pen");else if(e.k==="pu")toast("🎁 POWER-UP!",e.x,"#ffd23f","wild");else if(e.k==="use")toast(e.x,"",  "#22d3ee","pass");
+ else if(e.k==="said")sfx("pick");
+ else if(e.k==="arm")sfx("pick")}
+/* ticking + digit glitch */
+let lastTick=0,tk=0;
+setInterval(()=>{if(!st||cur!=="game")return;const live=["tick","wild"].includes(st.ph);const dg=document.querySelector("#bombSvg .dig");
+ if(dg)dg.textContent=live?`${(Math.random()*9|0)}${(Math.random()*9|0)}:${(Math.random()*9|0)}${(Math.random()*9|0)}`:"??:??";
+ const qb=document.getElementById("qbar");if(qb&&st.qd){const now2=mode==="client"?Date.now()+off:Date.now();qb.style.width=Math.max(0,(st.qd-now2)/100)+"%"}
+ if(!live||st.bt==="blind")return;const iv=[900,600,330,170][st.heat|0];if(Date.now()-lastTick>iv){lastTick=Date.now();sfx(tk++%2?"tock":"tick")}},60);
+
+/* ================= LOCAL SETUP ================= */
+let localP=[{n:"",a:"🦊"},{n:"",a:"🐸"},{n:"",a:"🐼"}];
+function renderLocal(){$("#lNames").innerHTML=localP.map((p,i)=>`<div class="row"><button class="av on" data-lav="${i}" style="background:${col(i)}44">${p.a}</button><input data-ln="${i}" maxlength="16" placeholder="Player ${i+1}" value="${esc(p.n)}"></div>`).join("");$("#bAddP").disabled=localP.length>=8;$("#bRemP").disabled=localP.length<=2}
+document.addEventListener("input",e=>{const i=e.target.dataset&&e.target.dataset.ln;if(i!=null)localP[+i].n=e.target.value;if(e.target.id==="sayTxt")typing=e.target.value});
+$("#bAddP").onclick=()=>{if(localP.length<8){localP.push({n:"",a:AVATARS.find(a=>!localP.some(p=>p.a===a))});renderLocal()}};
+$("#bRemP").onclick=()=>{if(localP.length>2){localP.pop();renderLocal()}};
+$("#bLocal").onclick=()=>{const n=clean($("#nick").value);if(n&&!localP[0].n){localP[0].n=n;localP[0].a=myAv}renderLocal();$("#lCfg").innerHTML=cfgHTML({R:D.set.rounds,fz:D.set.fuse,mx:D.set.mixed,say:D.set.say},"l");show("local")};
+$("#bLocalStart").onclick=()=>{const c=readCfg("l");mode="local";resetView();st=newState(D.set);st.R=c.r;st.fz=c.f;st.mx=c.m;st.say=c.s;st.pl=localP.map((p,i)=>newPlayer("L"+i,clean(p.n)||"Player "+(i+1),p.a,i));G=sanitize(D);pools={};st.vic=-1;st.h=Math.random()*st.pl.length|0;startRound();show("game");render()};
+
+/* ================= EDITOR (schema based) ================= */
+const TABS={guess:["❓ Which conditional?",[["s","text","Sentence"],["t","cond","Conditional"]]],comp:["✏️ Complete",[["s","text","Sentence with ___ for the gap"],["o","opts","3 answers – tick the right one"],["t","cond","Conditional"]]],fix:["🔍 Find the mistake",[["s","text","Sentence WITH a mistake"],["o","opts","3 corrected versions – tick the right one"],["t","cond","Conditional"]]],
+ ifs:["🟣 IF parts",[["s","line","IF part (ends with a comma)"],["k","sel:IFK","Form"]]],thens:["⚪ THEN parts",[["s","line","THEN part (small first letter)"],["k","sel:THK","Form"]]],make:["🗣️ Say it",[["t","cond","Conditional"],["p","line","Prompt (optional)"]]],
+ temple:["🃏 Paradox cards",[["t","line","Title"],["x","text","Text on the card"],["e","sel:EFFECTS","Effect"],["n","num","N points (max 5)"]]],set:["⚙️ Settings",null],io:["📦 Backup",null]};
+let E=null,edTab="temple",edDirty=false,edOpen=null,edArm=0;
+const SELS={IFK,THK,EFFECTS};
+function openEditor(){E=JSON.parse(JSON.stringify(D));edDirty=false;edOpen=null;show("editor");renderEditor()}
+function edStatus(){const s=$("#edStatus");if(!s)return;s.textContent=edDirty?"● Unsaved":deckSrc==="shared"?"✓ Shared cards":deckSrc==="local"?"✓ Saved on this device":"Default cards";$("#edSave").disabled=!edDirty;
+ $("#edNote").textContent=dbNS&&canDb!==false?"Changes are saved for everyone who opens this page. Online, the host's cards are used.":"Changes are saved in this browser. Online, the host's cards are used. Use “Backup” to move them to another device."}
+function dirty(){edDirty=true;edStatus()}
+function renderEditor(){$("#edTabs").innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="tab ${edTab===k?"on":""}" data-tab="${k}">${v[0]}${Array.isArray(E[k])?`<span class="n">${E[k].length}</span>`:""}</button>`).join("");edStatus();const b=$("#edBody");
+ if(edTab==="set"){const s=E.set;b.innerHTML=`<div class="cfg"><div><label>Rounds</label><select data-set="rounds">${[5,8,10,12].map(v=>`<option ${s.rounds===v?"selected":""}>${v}</option>`).join("")}</select></div><div><label>Fuse</label><select data-set="fuse">${FUSES.map((f,i)=>`<option value="${i}" ${s.fuse===i?"selected":""}>${f[2]}</option>`).join("")}</select></div><div><label>Mixed conditional</label><select data-set="mixed"><option value="1" ${s.mixed?"selected":""}>On</option><option value="0" ${!s.mixed?"selected":""}>Off</option></select></div><div><label>“Say it” cards</label><select data-set="say"><option value="1" ${s.say?"selected":""}>On</option><option value="0" ${!s.say?"selected":""}>Off</option></select></div></div>`;return}
+ if(edTab==="io"){b.innerHTML=`<p class="small">Copy this text as a backup, or paste a backup and press Import.</p><textarea id="ioTxt" style="min-height:220px;font-size:12px;font-family:monospace">${esc(JSON.stringify(E))}</textarea><div class="row wrapr" style="margin-top:10px"><button class="btn ghost s" data-ed="copy">📋 Copy</button><button class="btn c s" data-ed="import">⬆ Import</button><button class="btn s" data-ed="reset">↺ Restore defaults</button></div><p id="ioMsg" class="small"></p>`;return}
+ let h=`<div class="etools"><button class="btn g s" data-ed="new">+ New card</button></div>`;if(edTab==="temple")h+='<p class="small" style="margin:0 0 10px">Rules: funny, never embarrassing, never more than 5 points lost – and not always just “go back”.</p>';if(edOpen==="new")h+=formHTML(null);
+ h+=`<div class="elist">${E[edTab].length?E[edTab].map((c,i)=>edOpen===i?formHTML(i):itemHTML(c,i)).join(""):'<div class="small">No cards yet.</div>'}</div>`;b.innerHTML=h}
+function itemHTML(c,i){const F=TABS[edTab][1];let main=esc(c.s||c.p||(edTab==="temple"?c.t+" – "+c.x:"")||cname(c.t));const meta=F.filter(f=>f[0]!=="s"&&!(edTab==="temple"&&(f[0]==="t"||f[0]==="x"))).map(([k,ty])=>ty==="cond"?`<span class="tg">${CONDS[c.t][5]} ${esc(cname(c.t))}</span>`:ty==="opts"?c.o.map((o,j)=>`<span class="tg" style="${j===c.a?"color:#34d399":""}">${j===c.a?"✓ ":""}${esc(o)}</span>`).join(""):ty.startsWith("sel:")?`<span class="tg">${esc(SELS[ty.slice(4)][c[k]])}</span>`:k==="n"&&["back","others","task"].includes(c.e)?`<span class="tg">N = ${c.n}</span>`:k==="p"&&c.p?`<span class="tg">${esc(cname(c.t))}</span>`:"").join("");
+ return `<div class="eitem"><div class="main">${main}<div class="meta">${meta}</div></div><button class="btn ghost xs" data-ed="edit" data-i="${i}">✏️</button><button class="btn ghost xs" data-ed="del" data-i="${i}">🗑</button></div>`}
+function formHTML(i){const c=i===null?{}:E[edTab][i];let h='<div class="eform">';
+ for(const [k,ty,l] of TABS[edTab][1]){h+=`<div><label>${esc(l)}</label>`;
+  if(ty==="text")h+=`<textarea id="f_${k}">${esc(c[k]||"")}</textarea>`;else if(ty==="line")h+=`<input id="f_${k}" value="${esc(c[k]||"")}">`;
+  else if(ty==="num")h+=`<input id="f_${k}" type="number" min="0" max="5" value="${c[k]!=null?c[k]:2}">`;
+  else if(ty==="cond")h+=`<select id="f_${k}">${CONDS.map((C,j)=>`<option value="${j}" ${(c[k]!=null?c[k]:2)===j?"selected":""}>${C[5]} ${esc(C[0])}</option>`).join("")}</select>`;
+  else if(ty.startsWith("sel:")){const S=SELS[ty.slice(4)];h+=`<select id="f_${k}">${Object.entries(S).map(([v,t])=>`<option value="${v}" ${c[k]===v?"selected":""}>${esc(t)}</option>`).join("")}</select>`}
+  else if(ty==="opts"){const o=c.o||["","",""];h+=o.map((x,j)=>`<div class="row" style="margin-bottom:6px"><input type="radio" name="fA" value="${j}" ${(c.a||0)===j?"checked":""} style="width:22px;height:22px;flex:none"><input id="fO${j}" value="${esc(x)}"></div>`).join("")}
+  h+="</div>"}
+ return h+`<p class="err hidden" id="fErr" style="margin:0"></p><div class="row"><button class="btn g s" data-ed="ok">✔ ${i===null?"Add":"Apply"}</button><button class="btn ghost s" data-ed="cancel">Cancel</button></div></div>`}
+function readForm(){const o={};for(const [k,ty] of TABS[edTab][1]){const e=document.getElementById("f_"+k);
+  if(ty==="text"||ty==="line"){o[k]=str(e.value,k==="t"?60:300);if(!o[k]&&!(edTab==="make"&&k==="p"))return "Please fill in all texts."}
+  else if(ty==="num")o[k]=int(e.value,0,5,0);else if(ty==="cond")o[k]=+e.value;else if(ty.startsWith("sel:"))o[k]=e.value;
+  else if(ty==="opts"){o.o=[0,1,2].map(j=>str(document.getElementById("fO"+j).value,140));if(o.o.some(x=>!x))return "Please fill in all 3 options.";const r=document.querySelector('input[name="fA"]:checked');o.a=r?+r.value:0}}
+ if(edTab==="comp"&&!o.s.includes("___"))return "The sentence needs a gap: ___";if(edTab==="temple"&&o.e==="others")o.n=Math.min(o.n,3);return o}
+function edAction(b){const a=b.dataset.ed,i=b.dataset.i!=null?+b.dataset.i:null;
+ if(a==="new"){edOpen="new";renderEditor()}else if(a==="edit"){edOpen=i;renderEditor()}else if(a==="cancel"){edOpen=null;renderEditor()}
+ else if(a==="del"){if(b.dataset.arm){E[edTab].splice(i,1);dirty();renderEditor()}else{b.dataset.arm=1;b.textContent="Sure?"}}
+ else if(a==="ok"){const r=readForm();if(typeof r==="string"){const e=$("#fErr");e.textContent=r;e.classList.remove("hidden");return}if(edOpen==="new")E[edTab].unshift(r);else E[edTab][edOpen]=r;edOpen=null;dirty();renderEditor()}
+ else if(a==="copy"){const t=$("#ioTxt");try{navigator.clipboard.writeText(t.value).then(()=>$("#ioMsg").textContent="✅ Copied!",()=>t.select())}catch(e){t.select()}}
+ else if(a==="import"){try{E=sanitize(JSON.parse($("#ioTxt").value));dirty();renderEditor();$("#ioMsg").textContent="✅ Imported – press Save."}catch(e){$("#ioMsg").textContent="⚠️ Not a valid backup."}}
+ else if(a==="reset"){if(Date.now()-edArm>3000){edArm=Date.now();b.textContent="Tap again to restore";return}E=defaultDecks();dirty();renderEditor()}}
+$("#edSave").onclick=async()=>{$("#edSave").disabled=true;const r=await saveDecks();if(r==="error"){edDirty=true;edStatus();$("#edStatus").textContent="⚠️ Couldn't save"}else{edDirty=false;E=JSON.parse(JSON.stringify(D));edOpen=null;renderEditor()}};
+$("#edBack").onclick=()=>{if(edDirty&&Date.now()-edArm>3000){edArm=Date.now();$("#edBack").textContent="Discard changes?";return}$("#edBack").textContent="← Back";edDirty=false;show("home")};
+document.addEventListener("change",e=>{const t=e.target;if(cur==="editor"&&t.dataset.set){const k=t.dataset.set;E.set[k]=k==="mixed"||k==="say"?t.value==="1":+t.value;dirty()}
+ if(cur==="lobby"&&mode==="host"&&/^h[RFMS]$/.test(t.id))act("cfg",readCfg("h"))});
+
+/* ================= EVENTS ================= */
+let leaveArm=0;
+document.addEventListener("click",e=>{const t=e.target;
+ const m=t.closest("[data-modal]");if(m){$("#m-"+m.dataset.modal).classList.add("on");return}
+ if(t.closest("[data-close]")||t.classList.contains("modal")){document.querySelectorAll(".modal").forEach(x=>x.classList.remove("on"));return}
+ const tb=t.closest("[data-tab]");if(tb){edTab=tb.dataset.tab;edOpen=null;renderEditor();return}
+ const eb=t.closest("[data-ed]");if(eb){edAction(eb);return}
+ const av=t.closest("[data-av]");if(av){myAv=av.dataset.av;store("pb-av",myAv);renderAv();return}
+ const lav=t.closest("[data-lav]");if(lav){const i=+lav.dataset.lav,used=localP.map(p=>p.a);let k=AVATARS.indexOf(localP[i].a);for(let n=0;n<AVATARS.length;n++){k=(k+1)%AVATARS.length;if(!used.includes(AVATARS[k]))break}localP[i].a=AVATARS[k];renderLocal();return}
+ const an=t.closest("[data-ans]");if(an&&!an.disabled){sfx("pick");act("ans",+an.dataset.ans);return}
+ const tg=t.closest("[data-target]");if(tg){act("target",+tg.dataset.target);return}
+ const pu=t.closest("[data-use]");if(pu&&!pu.disabled){act("use",pu.dataset.use);return}
+ const rx=t.closest("[data-react]");if(rx){act("react",rx.dataset.react);return}
+ const tk2=t.closest("[data-task]");if(tk2){act("task",tk2.dataset.task==="1");return}
+ const b=t.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;
+ if(a==="said"){const x=$("#sayTxt");act("said",x?x.value:"");typing=""}
+ else if(a==="jyes"||a==="jno")act("judge",a==="jyes");
+ else if(a==="editor")openEditor();else if(a==="home")show("home");
+ else if(a==="mute"){muted=!muted;store("pb-mute",muted?"1":"0");b.textContent=muted?"🔇":"🔊"}
+ else if(a==="leave"){if(st&&!["end","lobby"].includes(st.ph)&&b.id==="bLeave"&&Date.now()-leaveArm>3000){leaveArm=Date.now();b.textContent="Tap again";setTimeout(()=>b.textContent="Leave",3000);return}leave()}
+ else act(a)});
+$("#bCreate").onclick=()=>enterRoom(true);$("#bJoin").onclick=()=>enterRoom(false);
+$("#jcode").addEventListener("keydown",e=>{if(e.key==="Enter")enterRoom(false)});
+$("#bStart").onclick=()=>{act("cfg",readCfg("h"));act("start")};
+$("#bInvite").onclick=()=>{const u=location.href.split("#")[0]+"#"+code;try{navigator.clipboard.writeText(u).then(()=>$("#bInvite").textContent="✅ Link copied!",()=>$("#bInvite").textContent=u)}catch(e){$("#bInvite").textContent=u}};
+
+/* ================= INIT ================= */
+function renderAv(){$("#avPick").innerHTML=AVATARS.map(a=>`<button class="av ${a===myAv?"on":""}" data-av="${a}">${a}</button>`).join("")}
+$("#heroBomb").innerHTML=bombArt("13:37","h");$("#bombSvg").innerHTML=bombArt("","t");
+$("#guideT").innerHTML=CONDS.map(c=>`<div class="tc" style="border-color:${c[6]}"><h4 style="color:${c[6]}">${c[5]} ${esc(c[0])}</h4><div class="small">${esc(c[3])}</div><div class="frm"><span class="if" style="border-color:${c[6]}">${esc(c[1])}</span>,<span class="mn" style="background:${c[6]}">${esc(c[2])}</span></div><i>${esc(c[4])}</i></div>`).join("");
+$("#nick").value=load("pb-nick")||"";renderAv();initDecks();
+{const h=(location.hash||"").replace("#","").toUpperCase();if(/^[A-Z]{4}$/.test(h))$("#jcode").value=h}
+initNet().then(ok=>{if(ok){$("#bCreate").disabled=false;$("#bJoin").disabled=false;$("#netNote").textContent="✅ Online ready – create a game or join with a code."}
+ else $("#netNote").textContent=IN_CLAUDE?"Online play needs a Claude login. One device works anyway.":"Online play couldn't load (no internet?). One device works anyway."});
+</script>
+</body>
+</html>
