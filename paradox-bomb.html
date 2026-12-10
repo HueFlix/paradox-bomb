@@ -517,12 +517,12 @@ function act(k,v){if(!st)return;const a={k,v:v===undefined?null:v};
 
 /* ================= NETWORK ================= */
 let NETKIND=null,roomNS=null,nr=null,unsub=null,peer=null,conn=null,conns=new Map(),actN=0,seen={},lastG=null,since=0,off=0;
-const TP="pbomb-v2/";let BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];let mq=null,lastSt=0,netT=0;
-function brokerOf(cd){return (cd.charCodeAt(0)+cd.charCodeAt(3))%BROKERS.length}
+const TP="pbomb-v3/";let BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];let mqs=[],lastSt=0,lastHn=0,netT=0,netGen=0;
+function mqAll(o,onMsg,topic){const gen=netGen;return new Promise((res,rej)=>{let left=BROKERS.length,done=false;BROKERS.forEach((u,i)=>mqConnect(i,o).then(c=>{if(gen!==netGen){try{c.end(true)}catch(e){}return}mqs.push(c);c.on("message",onMsg);c.subscribe(TP+code+topic,{qos:1});if(!done){done=true;res()}}).catch(()=>{if(--left===0&&!done)rej({type:"server"})}))})}
 function mqConnect(i,o){return new Promise((res,rej)=>{let c;try{c=window.mqtt.connect(BROKERS[i],Object.assign({clientId:"pb_"+Math.random().toString(36).slice(2,10),connectTimeout:6000,reconnectPeriod:2000,clean:true},o||{}))}catch(e){rej(e);return}
  const t=setTimeout(()=>{try{c.end(true)}catch(e){}rej({type:"timeout"})},7000);
  c.once("connect",()=>{clearTimeout(t);res(c)});c.once("error",e=>{clearTimeout(t);try{c.end(true)}catch(x){}rej({type:"server"})})})}
-function mqPub(t,o,r){if(mq)try{mq.publish(TP+code+t,typeof o==="string"?o:JSON.stringify(o),{qos:1,retain:!!r})}catch(e){}}
+function mqPub(t,o,r){const p=typeof o==="string"?o:JSON.stringify(o);for(const c of mqs)try{c.publish(TP+code+t,p,{qos:1,retain:!!r})}catch(e){}}
 function jparse(b){try{return JSON.parse(b.toString())}catch(e){return null}}
 async function initNet(){if(IN_CLAUDE){try{roomNS=await window.claude.use("room")}catch(e){}if(roomNS){NETKIND="room";return true}return false}
  for(const src of ["https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js","https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"]){try{await loadScript(src);if(window.mqtt){NETKIND="mq";return true}}catch(e){}}return false}
@@ -547,24 +547,23 @@ async function enterRoom(asHost){myNick=clean($("#nick").value)||"Player";store(
   if(NETKIND==="room"){nr=await roomNS.join("pb-"+code.toLowerCase());
    if(asHost){mode="host";st=newState(D.set);since=Date.now();nr.presence({nick:myNick,av:myAv,role:"host",since}).catch(()=>{});unsub=nr.onPeers(roomHost);NETH.publish()}
    else{mode="client";st=null;nr.presence({nick:myNick,av:myAv}).catch(()=>{});unsub=nr.onPeers(roomClient);setTimeout(()=>{if(!st&&mode==="client"){searchFail=true;render()}},8000)}}
-  else if(asHost){let err=null;for(let i=0;i<BROKERS.length&&!mq;i++){try{mq=await mqConnect(i)}catch(e){err=e}if(mq){do code=newCode();while(brokerOf(code)!==i)}}if(!mq)throw err||{type:"server"};
-   myId="h_"+Math.random().toString(36).slice(2,9);mode="host";st=newState(D.set);st.pl.push(newPlayer(myId,myNick,myAv,0));
-   mq.on("message",(t,buf)=>{const m=jparse(buf);if(!m||typeof m!=="object"||!st||typeof m.id!=="string")return;
+  else if(asHost){code=newCode();myId="h_"+Math.random().toString(36).slice(2,9);mode="host";st=newState(D.set);st.pl.push(newPlayer(myId,myNick,myAv,0));
+   await mqAll(null,(t,buf)=>{const m=jparse(buf);if(!m||typeof m!=="object"||!st||mode!=="host"||typeof m.id!=="string")return;
     if(m.t==="hello"){if(hostJoin(m.id,m.nick,m.av))commit();else NETH.publish()}
     else if(m.t==="act"&&m.a&&typeof m.a==="object"&&typeof m.n==="number"){if(m.n<=(seen[m.id]||0))return;seen[m.id]=m.n;if(doAction(m.id,m.a,false))commit();else NETH.publish()}
-    else if(m.t==="bye"){if(hostLeave(m.id))commit()}});
-   mq.subscribe(TP+code+"/up",{qos:1});NETH.publish();netT=setInterval(()=>{if(mode==="host"&&st)NETH.publish()},4000)}
-  else{myId="c_"+Math.random().toString(36).slice(2,9);let first=null;
-   mq=await mqConnect(brokerOf(code),{will:{topic:TP+code+"/up",payload:JSON.stringify({t:"bye",id:myId}),qos:1,retain:false}});
-   await new Promise((res,rej)=>{const to=setTimeout(()=>rej({type:"peer-unavailable"}),9000);
-    mq.on("message",(t,buf)=>{const g=jparse(buf);if(!g||!Array.isArray(g.pl)){if(st&&mode==="client"&&!hostGone){hostGone=true;render()}return}lastSt=Date.now();
-     if(mode==="client")gotState(g);else{first=g;if(g.pl.some(p=>p.id===myId)){clearTimeout(to);res()}}});
-    mq.subscribe(TP+code+"/st",{qos:1},()=>{mqPub("/up",{t:"hello",id:myId,nick:myNick,av:myAv})});
-    const hi=setInterval(()=>{if(mode==="client"||!mq){clearInterval(hi);return}mqPub("/up",{t:"hello",id:myId,nick:myNick,av:myAv})},2500)});
+    else if(m.t==="bye"){if(hostLeave(m.id))commit()}},"/up");
+   NETH.publish();setTimeout(()=>NETH.publish(),3000);netT=setInterval(()=>{if(mode==="host"&&st)NETH.publish()},4000)}
+  else{myId="c_"+Math.random().toString(36).slice(2,9);let first=null;lastHn=0;const hello=()=>mqPub("/up",{t:"hello",id:myId,nick:myNick,av:myAv});
+   await new Promise((res,rej)=>{const to=setTimeout(()=>rej({type:"peer-unavailable"}),10000);
+    mqAll({will:{topic:TP+code+"/up",payload:JSON.stringify({t:"bye",id:myId}),qos:1,retain:false}},(t,buf)=>{const g=jparse(buf);
+     if(!g||!Array.isArray(g.pl)){if(st&&mode==="client"&&!hostGone){hostGone=true;render()}return}
+     const hn=Number(g.hn)||0;if(hn<lastHn)return;lastHn=hn;lastSt=Date.now();
+     if(mode==="client")gotState(g);else{first=g;if(g.pl.some(p=>p.id===myId)){clearTimeout(to);res()}}},"/st").then(hello).catch(e=>{clearTimeout(to);rej(e)});
+    const hi=setInterval(()=>{if(mode==="client"||!mqs.length){clearInterval(hi);return}hello()},2000)});
    mode="client";st=null;gotState(first);lastSt=Date.now();netT=setInterval(()=>{if(mode==="client"&&st&&!hostGone&&Date.now()-lastSt>16000){hostGone=true;render()}},3000)}
  }catch(e){$("#bCreate").disabled=$("#bJoin").disabled=false;cleanup();mode=null;showErr(e&&e.type==="peer-unavailable"?"No game found with this code.":"Couldn't connect ("+(e&&(e.type||e.code)||"error")+"). Try again.");return}
  $("#bCreate").disabled=$("#bJoin").disabled=false;show("lobby");render()}
-function cleanup(){if(unsub){try{unsub()}catch(e){}unsub=null}if(nr){nr.leave().catch(()=>{});nr=null}clearInterval(netT);if(mq){const m=mq;try{if(mode==="host")mqPub("/st","",true);else if(mode==="client")mqPub("/up",{t:"bye",id:myId})}catch(e){}mq=null;setTimeout(()=>{try{m.end()}catch(e){}},300)}}
+function cleanup(){if(unsub){try{unsub()}catch(e){}unsub=null}if(nr){nr.leave().catch(()=>{});nr=null}clearInterval(netT);netGen++;if(mqs.length){const ms=mqs;try{if(mode==="host")mqPub("/st","",true);else if(mode==="client")mqPub("/up",{t:"bye",id:myId})}catch(e){}mqs=[];setTimeout(()=>{for(const m of ms)try{m.end()}catch(e){}},300)}}
 function leave(){cleanup();st=null;mode=null;myId=null;hostGone=false;$("#endv").classList.remove("on");cancelAnimationFrame(fwT);show("home")}
 function showErr(t){const e=$("#homeErr");e.textContent=t;e.classList.remove("hidden")}
 
