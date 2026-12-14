@@ -203,12 +203,12 @@ label{font-weight:700;font-size:12px;display:block;margin-bottom:6px;color:var(-
 
 <section id="s-home" class="screen on">
  <div class="hero"><svg viewBox="0 0 200 200" id="heroBomb"></svg><div class="logo">PARADOX BOMB</div><div class="sub">DON'T LET THE TIMELINE EXPLODE</div>
- <p>A time bomb is ticking – nobody knows when it blows. Solve a <b>conditional</b> to pass it on. If it explodes in your hands, you draw a <b>Paradox card</b>. 💥 For 2–8 players – on one device or online.</p></div>
+ <p>A time bomb is ticking – nobody knows when it blows. Solve a <b>conditional</b> to pass it on. If it explodes in your hands, you draw a <b>Paradox card</b>. 💥 For 2–8 players – everyone on their own device.</p></div>
  <div class="panel homep">
   <div><label for="nick">Your name</label><input id="nick" maxlength="16" placeholder="e.g. Flix" autocomplete="off"></div>
   <div><label>Your avatar</label><div class="avs" id="avPick"></div></div>
-  <button id="bLocal" class="btn hot w big">📱 Play on one device</button>
-  <div class="sep">OR ONLINE – EVERYONE ON THEIR OWN PHONE</div>
+  <button id="bLocal" class="btn hot w big" style="display:none">📱 Play on one device</button>
+  <div class="sep">EVERYONE PLAYS ON THEIR OWN DEVICE</div>
   <button id="bCreate" class="btn c w" disabled>🌐 Create online game</button>
   <div class="row"><input id="jcode" maxlength="4" placeholder="ROOM CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;font-family:Bungee"><button id="bJoin" class="btn c" disabled style="flex:none">Join</button></div>
   <p id="netNote" class="small" style="margin:0">Connecting…</p><p id="homeErr" class="err hidden" style="margin:0"></p>
@@ -264,14 +264,11 @@ label{font-weight:700;font-size:12px;display:block;margin-bottom:6px;color:var(-
 <div id="m-rules" class="modal"><div class="panel"><button class="btn ghost s x" data-close>✕</button>
 <h2>📜 How to play</h2>
 <ol class="rules">
-<li>💣 Each round, a <b>Paradox Bomb</b> is lit. Its fuse is secret – it can blow after 40 seconds or after 80. The ticking gets faster when it's close…</li>
+<li>💣 Each round, a <b>Paradox Bomb</b> is lit. Its fuse is secret – it can blow after 50 seconds or after 90. The ticking gets faster when it's close…</li>
 <li>🧠 Whoever holds the bomb gets a <b>conditional challenge</b>: Which conditional is it? · Complete the sentence · Find the mistake · IF + THEN combo · Say your own sentence.</li>
 <li>✅ <b>Right answer:</b> +1 point, and the bomb goes to the next player. Sometimes you get a <b>⚡ Wild warp</b> and choose who gets it!</li>
 <li>❌ <b>Wrong answer:</b> the fuse burns <b>5 seconds faster</b> and you get a new challenge – the bomb stays with you.</li>
 <li>💥 <b>BOOM!</b> Whoever holds the bomb when it explodes draws a <b>Paradox card</b>: a funny task, a pause, losing a few points (never more than 5) or even a gift for the others. That player starts the next bomb.</li>
-<li>🎲 <b>Every bomb is different!</b> 🔁 Reverse · ⚡ Turbo (+2 points) · 🎯 Sniper (you choose who's next) · 🕶️ Blind (no ticking!) · 💰 Jackpot · 🌶️ Hot potato (10 s per question) · 🎭 Theme bombs.</li>
-<li>🎁 <b>Power-ups</b> for 3 right answers in a row: 🛡️ Shield · ⏭️ Skip · 🔄 Swap the question · 🧯 Coolant (slower fuse).</li>
-<li>🌀 <b>Chaos events</b> can hit before a round: double points, Robin Hood, gifts, whisper round …</li>
 <li>🏆 After the last round, the player with the most <b>points</b> wins.</li>
 </ol>
 <p class="small">📱 One device: really pass the phone around the table! 🌐 Online: everyone plays on their own phone with a 4-letter code. A game takes about 10–15 minutes.</p>
@@ -343,23 +340,17 @@ const MK=[
 ];
 /* Paradox cards: [title, text, effect, n] — funny, never embarrassing, never more than 5 points lost, not only "go back" */
 const PC=[
-["Robot mode","Your timeline glitched: speak like a robot until your next turn. BEEP BOOP.","task",0],
-["Alien accent","Talk like an alien who just learned English until your next turn.","task",0],
-["Zero gravity","Do 5 slow-motion astronaut jumps – or lose 3 points.","task",3],
-["Space dance","Do your best moonwalk for 10 seconds!","task",0],
-["Mission control","Count down from 10 to 0 in English like a rocket launch – or lose 2 points.","task",2],
-["Tongue twister","Say 3 times fast: \"Six sick space snakes sing slowly.\" – or lose 1 point.","task",1],
-["Irregular verbs","Say the three forms of: go, see, take, write – or lose 2 points.","task",2],
 ["Make it an If","Make a Second Conditional sentence about pizza – or lose 2 points.","task",2],
-["Alien fact","Tell the group a funny fact about space or animals – or lose 2 points.","task",2],
-["Compliment beam","Give the player on your left a compliment in English.","task",0],
-["Asteroid hit","An asteroid hits your time machine. Lose 3 points.","back",3],
-["Engine trouble","Your time machine sputters. Lose 2 points.","back",2],
-["Time loop","You're stuck in a time loop. Lose 5 points.","back",5],
-["Space slip","Oops, slippery space banana. Lose 1 point.","back",1],
-["Frozen in time","The paradox froze you. Sit out the next bomb.","skip",0],
-["Lost signal","Lost signal – you sit out the next bomb.","skip",0],
-["Cosmic gift","The paradox helps everyone else: all other players get 1 point.","others",1]
+["Alien fact","Tell the group a funny fact about space or animals in one full sentence – or lose 2 points.","task",2],
+["Compliment beam","Give the player on your left a compliment in a full English sentence.","task",0],
+["Superpower","Finish the sentence: \"If I had a superpower, I would …\" – or lose 2 points.","task",2],
+["Time machine","Say where you would go if you could travel back in time – Second Conditional, full sentence – or lose 2 points.","task",2],
+["Victory speech","Say what will happen if you win this game – First Conditional – or lose 1 point.","task",1],
+["Weekly regret","Make a Third Conditional sentence about something that went wrong this week – or lose 3 points.","task",3],
+["Coffee science","Make a Zero Conditional sentence about coffee or sleep – or lose 1 point.","task",1],
+["Mixed-up morning","Make a Mixed Conditional sentence about your morning – or lose 3 points.","task",3],
+["Weather report","Give tomorrow's weather forecast with a First Conditional – or lose 2 points.","task",2],
+["Space banana","You slipped on a space banana! Say what would have happened if you hadn't slipped – Third Conditional – or lose 1 point.","task",1]
 ];
 
 const EFFECTS={back:"Lose N points (max 5)",skip:"Sit out the next bomb",others:"Others get N points",task:"Fun task (or lose N points, max 5)"};
@@ -367,8 +358,8 @@ const BOMBS={classic:["💣","Classic bomb","Solve to pass it on."],reverse:["�
 const THEMES={G:"❓ Which conditional?",C:"✏️ Complete it",F:"🔍 Find the mistake",K:"🧩 IF + THEN"};
 const PUPS={shield:["🛡️","Shield","Blocks your next Paradox card (automatic)."],skip:["⏭️","Skip","Pass the bomb without answering."],swap:["🔄","Swap","Get a different question."],cool:["🧯","Coolant","The fuse burns 6 seconds slower."]};
 const CHAOS=[["💰","Double points","Every right answer this round is worth double!"],["🤝","Robin Hood","The leader gives 2 points to the player in last place."],["🎁","Gift time","Everyone gets a random power-up."],["🤫","Whisper round","Everyone may only whisper until the bomb explodes!"],["🐢","Underdog start","The player in last place starts with the bomb."],["🧨","Short fuse","This bomb has an extra short fuse."],["🙃","Left hand only","Everyone may only use their left hand this round!"]];
-const DEF_SET={rounds:8,fuse:1,mixed:true,say:true};
-const FUSES=[[30,60,"Short (30–60 s)"],[40,80,"Normal (40–80 s)"],[60,110,"Long (60–110 s)"]];
+const DEF_SET={rounds:8,fuse:2,mixed:true,say:true};
+const FUSES=[[30,60,"Short (30–60 s)"],[40,80,"Normal (40–80 s)"],[50,90,"Long (50–90 s)"]];
 function defaultDecks(){return {v:1,guess:GC.map(([s,t])=>({s,t})),comp:CC.map(([s,o,a,t])=>({s,o:o.slice(),a,t})),fix:FX.map(([s,o,a,t])=>({s,o:o.slice(),a,t})),ifs:IFS.map(([s,k])=>({s,k})),thens:THS.map(([s,k])=>({s,k})),make:MK.map(([t,p])=>({t,p})),temple:PC.map(([t,x,e,n])=>({t,x,e,n})),set:Object.assign({},DEF_SET)}}
 function str(s,max){return typeof s==="string"?s.replace(/[\u0000-\u0008\u000b-\u001f\u007f​-‏‪-‮]/g,"").trim().slice(0,max||300):""}
 function int(v,lo,hi,d){v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d}
@@ -438,17 +429,17 @@ function floatReact(rx){const s=document.createElement("div");s.className="float
 /* ================= DECKS / STORAGE ================= */
 let D=defaultDecks(),dbNS=null,canDb=null,deckSrc="default";
 function applyDecks(raw,src){D=sanitize(raw);deckSrc=src;if(cur==="editor"&&!edDirty){E=JSON.parse(JSON.stringify(D));renderEditor()}}
-async function initDecks(){const s=load("pb-decks1");let loc=null;if(s)try{loc=JSON.parse(s)}catch(e){}if(loc)applyDecks(loc,"local");if(!IN_CLAUDE){edStatus();return}
+async function initDecks(){const s=load("pb-decks2");let loc=null;if(s)try{loc=JSON.parse(s)}catch(e){}if(loc)applyDecks(loc,"local");if(!IN_CLAUDE){edStatus();return}
  let db=null,user=null;try{[db,user]=await Promise.all([window.claude.use("db").catch(()=>null),window.claude.use("user").catch(()=>null)])}catch(e){}dbNS=db;if(!db){edStatus();return}
  try{if(user&&typeof user.canEdit==="function"){const c=await user.canEdit();canDb=c===true?true:c===false?false:null}}catch(e){}
- try{db.doc("decks/bomb1").onSnapshot(sn=>{if(sn.exists){const d=sn.data();if(d&&d.decks&&!(canDb===false&&loc))applyDecks(d.decks,"shared")}edStatus()},()=>{})}catch(e){}edStatus()}
-async function saveDecks(){const c=sanitize(E);if(dbNS&&canDb!==false){try{await dbNS.doc("decks/bomb1").set({decks:c,at:Date.now()});try{localStorage.removeItem("pb-decks1")}catch(e){}applyDecks(c,"shared");return "shared"}catch(e){if(e&&e.code==="invalid_argument")canDb=false;else return "error"}}
- store("pb-decks1",JSON.stringify(c));applyDecks(c,"local");return "local"}
+ try{db.doc("decks/bomb2").onSnapshot(sn=>{if(sn.exists){const d=sn.data();if(d&&d.decks&&!(canDb===false&&loc))applyDecks(d.decks,"shared")}edStatus()},()=>{})}catch(e){}edStatus()}
+async function saveDecks(){const c=sanitize(E);if(dbNS&&canDb!==false){try{await dbNS.doc("decks/bomb2").set({decks:c,at:Date.now()});try{localStorage.removeItem("pb-decks2")}catch(e){}applyDecks(c,"shared");return "shared"}catch(e){if(e&&e.code==="invalid_argument")canDb=false;else return "error"}}
+ store("pb-decks2",JSON.stringify(c));applyDecks(c,"local");return "local"}
 
 /* ================= ENGINE (host / local) ================= */
 let st=null,mode=null,myId=null,code="",myNick="",myAv=load("pb-av")||"🦊",cur="home",pending=false,pendT=0,hostGone=false,searchFail=false;
 let G=null,pools={},secret=null,fuseEnd=0,fuseTot=0;
-function newState(set){return {ph:"lobby",pl:[],rd:0,R:set.rounds,fz:set.fuse,mx:set.mixed!==false,say:set.say!==false,h:0,q:null,qid:0,fb:null,heat:0,pen:null,tr:null,vic:-1,ev:null,rx:null,log:[],hn:0,bt:"classic",th:null,ch:-1,mult:1,dir:1,pot:0,lp:-1,qd:0,jw:null}}
+function newState(set){return {ph:"lobby",pl:[],rd:0,R:8,fz:2,mx:set.mixed!==false,say:set.say!==false,h:0,q:null,qid:0,fb:null,heat:0,pen:null,tr:null,vic:-1,ev:null,rx:null,log:[],hn:0,bt:"classic",th:null,ch:-1,mult:1,dir:1,pot:0,lp:-1,qd:0,jw:null}}
 function newPlayer(id,n,a,i){return {id,n:clean(n)||"Player",a:safeAv(a),c:i,pts:0,ok:0,bad:0,boom:0,str:0,best:0,frz:0,off:false,pu:[]}}
 function cp(){return st&&st.pl?st.pl[st.h]:null}
 function addLog(s){st.log.unshift(s);st.log=st.log.slice(0,6)}
@@ -469,8 +460,8 @@ function correctText(){const q=st.q;if(!q)return "";return q.k==="G"?cname(secre
 function startRound(){st.rd++;st.pl.forEach(p=>{if(p.frz===2)p.frz=0;else if(p.frz===1)p.frz=2});
  if(st.rd>st.R){st.ph="end";ev("end");return}
  let h=st.vic>=0&&eligible(st.vic)?st.vic:(eligible(st.h)?st.h:nextFrom(st.h));st.h=h;st.ph="arm";st.q=null;st.fb=null;st.pen=null;st.tr=null;st.heat=0;st.dir=1;st.pot=0;st.lp=-1;st.jw=null;st.mult=1;st.qd=0;
- const keys=Object.keys(BOMBS).filter(k=>k!=="classic"&&k!==st.bt);st.bt=st.rd===1?"classic":keys[Math.random()*keys.length|0];st.th=st.bt==="theme"?Object.keys(THEMES)[Math.random()*4|0]:null;
- st.ch=st.rd>=2&&Math.random()<.45?Math.random()*CHAOS.length|0:-1;const act=st.pl.filter((x,i)=>eligible(i));
+ const keys=Object.keys(BOMBS).filter(k=>k!=="classic"&&k!==st.bt);st.bt="classic";st.th=st.bt==="theme"?Object.keys(THEMES)[Math.random()*4|0]:null;
+ st.ch=-1;const act=st.pl.filter((x,i)=>eligible(i));
  if(st.ch===0)st.mult=2;
  else if(st.ch===1&&act.length>1){const s2=act.slice().sort((a,b)=>b.pts-a.pts);const g=Math.min(2,s2[0].pts);s2[0].pts-=g;s2[s2.length-1].pts+=g;addLog(`🤝 Robin Hood: ${s2[0].n} gives ${g} to ${s2[s2.length-1].n}`)}
  else if(st.ch===2)act.forEach(x=>{if(x.pu.length<2)x.pu.push(Object.keys(PUPS)[Math.random()*4|0])});
@@ -479,7 +470,7 @@ function startRound(){st.rd++;st.pl.forEach(p=>{if(p.frz===2)p.frz=0;else if(p.f
 function light(){const f=FUSES[st.fz]||FUSES[1];fuseTot=Math.max(12000,(f[0]+Math.random()*(f[1]-f[0]))*1000*(st.bt==="turbo"?.6:1)*(st.ch===5?.7:1));fuseEnd=Date.now()+fuseTot;st.ph="tick";st.heat=0;newQ();addLog(`🔥 Round ${st.rd}: ${cp().n} lit the fuse!`);ev("light")}
 function onRight(){const p=cp();const g=(st.bt==="turbo"?2:1)*(st.mult||1);p.pts+=g;p.ok++;p.str++;p.best=Math.max(p.best,p.str);st.fb={ok:true,n:p.n,c:correctText(),g};
  if(st.bt==="jackpot")st.pot++;
- if(p.str%3===0&&p.pu.length<2){const k=Object.keys(PUPS)[Math.random()*4|0];p.pu.push(k);addLog(`🎁 ${p.n} earned a power-up: ${PUPS[k][1]}`);ev("pu",PUPS[k][0]+" "+PUPS[k][1])}
+ if(false){const k=Object.keys(PUPS)[Math.random()*4|0];p.pu.push(k);addLog(`🎁 ${p.n} earned a power-up: ${PUPS[k][1]}`);ev("pu",PUPS[k][0]+" "+PUPS[k][1])}
  if(st.bt==="reverse")st.dir=-(st.dir||1);
  const others=st.pl.filter((x,i)=>i!==st.h&&eligible(i)).length;
  if(others>=2&&(st.bt==="sniper"||Math.random()<.15)){st.ph="wild";st.q=null;addLog(`⚡ ${p.n} got a Wild warp!`);ev("wild");return}
@@ -493,7 +484,7 @@ function paradox(){const p=st.pl[st.vic];if(p.pu.includes("shield")){p.pu.splice
 function doAction(pid,a,isHost){if(!st||!a||typeof a.k!=="string")return false;const p=cp();const mine=!!p&&p.id===pid;const vic=st.pl[st.vic];const isVic=!!vic&&vic.id===pid;
  switch(a.k){
   case "start":if(isHost&&st.ph==="lobby"&&st.pl.filter(x=>!x.off).length>=1){G=sanitize(D);pools={};st.R=G.set.rounds;st.rd=0;st.vic=-1;st.h=Math.random()*st.pl.length|0;startRound();return true}return false;
-  case "cfg":if(isHost&&st.ph==="lobby"&&a.v&&typeof a.v==="object"){if([5,8,10,12].includes(a.v.r))st.R=a.v.r;if([0,1,2].includes(a.v.f))st.fz=a.v.f;if(typeof a.v.m==="boolean")st.mx=a.v.m;if(typeof a.v.s==="boolean")st.say=a.v.s;return true}return false;
+  case "cfg":if(isHost&&st.ph==="lobby"&&a.v&&typeof a.v==="object"){if(typeof a.v.m==="boolean")st.mx=a.v.m;if(typeof a.v.s==="boolean")st.say=a.v.s;return true}return false;
   case "light":if(st.ph==="arm"&&(mine||isHost)){light();return true}return false;
   case "ans":if(st.ph==="tick"&&mine&&st.q&&st.q.k!=="S"&&Number.isInteger(a.v)&&a.v>=0&&a.v<st.q.o.length){const q=st.q;const ok=q.k==="G"?q.o[a.v]===secret:q.o[a.v]===secret;if(ok){addLog(`✅ ${p.n} got it right`);onRight()}else onWrong();return true}return false;
   case "said":if(st.ph==="tick"&&mine&&st.q&&st.q.k==="S"&&!st.q.said){st.q.said=true;st.q.txt=clean(typeof a.v==="string"?a.v:"",140);ev("said");return true}return false;
@@ -578,11 +569,10 @@ function render(){try{if(cur==="editor"||cur==="local"&&!st)return;
  if(st.ev&&st.ev.id!==lastEv){const first=lastEv==="";lastEv=st.ev.id;if(!first)onEvent(st.ev)}
  if(st.rx&&st.rx.id!==lastRx){if(lastRx!==-1)floatReact(st.rx);lastRx=st.rx.id}else if(!st.rx)lastRx=0
 }catch(e){console.error(e)}}
-function cfgHTML(set,pre){return `<div><label>Rounds (bombs)</label><select id="${pre}R">${[5,8,10,12].map(v=>`<option ${set.R===v?"selected":""}>${v}</option>`).join("")}</select></div>
- <div><label>Fuse</label><select id="${pre}F">${FUSES.map((f,i)=>`<option value="${i}" ${set.fz===i?"selected":""}>${f[2]}</option>`).join("")}</select></div>
+function cfgHTML(set,pre){return `<div style="grid-column:1/-1"><label>Game length</label><b>8 bombs · 50–90 seconds each · about 10 minutes</b></div>
  <div><label>Mixed conditional</label><select id="${pre}M"><option value="1" ${set.mx?"selected":""}>On</option><option value="0" ${!set.mx?"selected":""}>Off</option></select></div>
  <div><label>“Say a sentence” cards</label><select id="${pre}S"><option value="1" ${set.say?"selected":""}>On</option><option value="0" ${!set.say?"selected":""}>Off</option></select></div>`}
-function readCfg(pre){return {r:+$("#"+pre+"R").value,f:+$("#"+pre+"F").value,m:$("#"+pre+"M").value==="1",s:$("#"+pre+"S").value==="1"}}
+function readCfg(pre){return {r:8,f:2,m:$("#"+pre+"M").value==="1",s:$("#"+pre+"S").value==="1"}}
 function renderLobby(){$("#lCode").textContent=code||"----";const pl=st?st.pl.filter(x=>!x.off):[];
  $("#lPlayers").innerHTML=pl.length?pl.map((p,i)=>`<li><span class="dot" style="background:${col(p.c)}">${safeAv(p.a)}</span>${esc(p.n)}${p.id===myId?' <span class="small">(you)</span>':""}${i===0?' <span class="small">· host</span>':""}</li>`).join(""):'<li class="small">…</li>';
  const h=mode==="host";$("#hostCtl").classList.toggle("hidden",!h);$("#bInvite").classList.toggle("hidden",IN_CLAUDE||!code);
@@ -708,7 +698,7 @@ function edAction(b){const a=b.dataset.ed,i=b.dataset.i!=null?+b.dataset.i:null;
 $("#edSave").onclick=async()=>{$("#edSave").disabled=true;const r=await saveDecks();if(r==="error"){edDirty=true;edStatus();$("#edStatus").textContent="⚠️ Couldn't save"}else{edDirty=false;E=JSON.parse(JSON.stringify(D));edOpen=null;renderEditor()}};
 $("#edBack").onclick=()=>{if(edDirty&&Date.now()-edArm>3000){edArm=Date.now();$("#edBack").textContent="Discard changes?";return}$("#edBack").textContent="← Back";edDirty=false;show("home")};
 document.addEventListener("change",e=>{const t=e.target;if(cur==="editor"&&t.dataset.set){const k=t.dataset.set;E.set[k]=k==="mixed"||k==="say"?t.value==="1":+t.value;dirty()}
- if(cur==="lobby"&&mode==="host"&&/^h[RFMS]$/.test(t.id))act("cfg",readCfg("h"))});
+ if(cur==="lobby"&&mode==="host"&&/^h[MS]$/.test(t.id))act("cfg",readCfg("h"))});
 
 /* ================= EVENTS ================= */
 let leaveArm=0;
